@@ -30,7 +30,7 @@
    countdown.querySelector('progress').value=elapsed;
    countdown.querySelector('small').textContent=elapsed+'/'+countdownTotal+' '+percent+'%';
  }
- async function api(action,body){const r=await fetch('/api/ritmo?action='+action,{credentials:'same-origin',cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});let data;try{data=await r.json();}catch{throw Error('Não foi possível falar com o servidor.');}if(!r.ok){const e=Error(data.error||'Não foi possível salvar.');e.status=r.status;throw e;}return data;}
+ async function api(action,body){const r=await fetch('/api/ritmo?action='+action,{credentials:'same-origin',cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json',...(owner&&action!=='login'?{'X-Ritmo-User':owner}:{})},body:JSON.stringify(body)}:{})});let data;try{data=await r.json();}catch{throw Error('Não foi possível falar com o servidor.');}if(!r.ok){const e=Error(data.error||'Não foi possível salvar.');e.status=r.status;throw e;}return data;}
  function registerDeviceAccess(userId){
    const storageKey='ritmo-device-'+userId;
    try{
@@ -64,6 +64,7 @@
    state.sessions=state.sessions.filter(s=>s.date!==day).concat(payload.sessions||[]);
  }
  async function reconcilePending(data){
+   if(data.user?.id&&data.user.id!==owner)throw Error('A conta mudou em outra aba. Suas alterações ficaram guardadas na conta original. Recarregue para continuar.');
    for(const [day,original] of Object.entries(pending)){
      const row=data.days.find(r=>r.day===day),revision=row?.revision||0,remote=row?.payload||{};
      if(original.revision===revision)continue;
@@ -116,7 +117,7 @@
     const rows=new Map(data.days.map(r=>[r.day,r.payload]));for(const [day,item] of Object.entries(pending))rows.set(day,item.payload);
     for(const [day,p] of rows){state.agenda[day]=p.agenda||[];state.water[day]=p.water||0;state.mobility[day]=p.mobility||Array(6).fill(false);state.mealchoices[day]=p.mealchoices||[0,3,5,6];state.selections[day]=p.selection||'off';state.notes[day]=p.notes||'';if(p.daybyday)state.daybyday[day]=p.daybyday;if(p.foodPlan)state.foodPlans[day]=p.foodPlan;if(p.finance&&day===Tracker.financeDay)state.finance=p.finance;state.sessions.push(...(p.sessions||[]));state.trainingTime=p.trainingTime||'19:30';}
     window.RitmoCloud={initialState:state,queueState,flush,recoverConflict,pending:()=>Object.keys(pending).length,blocked:()=>blocked,audit:day=>api('audit&day='+encodeURIComponent(day))};
-    document.getElementById('accountname').textContent=data.user.email;login.hidden=true;shell.hidden=true;document.getElementById('app-loading').hidden=false;
+    document.getElementById('accountname').textContent=data.user.email;document.getElementById('menu-account').textContent='Conta atual: '+data.user.email;login.hidden=true;shell.hidden=true;document.getElementById('app-loading').hidden=false;
     await new Promise((resolve,reject)=>{const app=document.createElement('script');app.src='app.js?v=profiles-1';app.onload=resolve;app.onerror=()=>reject(Error('Não foi possível abrir o app. Recarregue a página.'));document.body.append(app);});document.getElementById('app-loading').hidden=true;login.hidden=true;shell.hidden=false;window.scrollTo({top:0,left:0,behavior:'instant'});
     const daybyday=document.getElementById('daybyday');
     if(window.RitmoProfile.countdown!==false)daybyday.prepend(countdown);
@@ -153,8 +154,18 @@
    }catch(e){document.getElementById('app-loading').hidden=true;login.hidden=false;shell.hidden=true;if(e.status!==401)document.getElementById('loginerror').textContent=e.message;}
  }
  document.getElementById('togglepassword').onclick=()=>{const input=document.getElementById('loginpassword'),button=document.getElementById('togglepassword'),show=input.type==='password';input.type=show?'text':'password';button.textContent=show?'Ocultar':'Mostrar';button.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');button.setAttribute('aria-pressed',String(show));};
- document.getElementById('loginform').onsubmit=async event=>{event.preventDefault();const button=document.getElementById('loginbutton'),error=document.getElementById('loginerror');button.disabled=true;error.textContent='Entrando…';try{await api('login',{email:document.getElementById('loginemail').value.trim(),password:document.getElementById('loginpassword').value});document.getElementById('loginpassword').value='';error.textContent='';await boot();}catch(e){error.textContent=e.message;}finally{button.disabled=false;}};
- document.getElementById('logout').onclick=async()=>{await flush();if(Object.keys(pending).length){badge('Ainda há alterações não enviadas. Aguarde a conexão ou exporte um backup antes de sair.','error');return;}try{await api('logout',{});localStorage.removeItem(cacheKey);location.reload();}catch{badge('Não foi possível sair. Tente novamente.','error');}};
+ document.getElementById('loginform').onsubmit=async event=>{event.preventDefault();const button=document.getElementById('loginbutton'),error=document.getElementById('loginerror');button.disabled=true;error.textContent='Entrando…';try{await api('login',{email:document.getElementById('loginemail').value.trim(),password:document.getElementById('loginpassword').value});document.getElementById('loginpassword').value='';error.textContent='';location.reload();}catch(e){error.textContent=e.message;}finally{button.disabled=false;}};
+ let switchingAccount=false;
+ async function switchAccount(){
+  if(switchingAccount)return;switchingAccount=true;
+  const buttons=['logout','switchaccount'].map(id=>document.getElementById(id));buttons.forEach(b=>b.disabled=true);
+  try{await flush();if(busy||Object.keys(pending).length)throw Error('Ainda há alterações não enviadas. Aguarde a sincronização ou baixe uma cópia antes de sair.');
+   await api('logout',{});localStorage.removeItem(cacheKey);location.reload();
+  }catch(e){badge(e.message||'Não foi possível sair. Tente novamente.','error');const hint=document.getElementById('menu-account');hint.textContent=e.message;hint.setAttribute('role','status');}
+  finally{switchingAccount=false;buttons.forEach(b=>b.disabled=false);}
+ }
+ document.getElementById('logout').onclick=switchAccount;
+ document.getElementById('switchaccount').onclick=switchAccount;
  document.getElementById('retrycloud').onclick=()=>{if(blocked){try{recoverConflict();}catch(error){badge(error.message,'error');}}else flush();};window.addEventListener('online',flush);setInterval(flush,15000);
  window.addEventListener('beforeunload',e=>{if(Object.keys(pending).length){e.preventDefault();e.returnValue='';}});
  let refreshing=false;
@@ -163,6 +174,7 @@
    refreshing=true;
    try{
      const data=await api('load');
+     if(data.user.id!==owner){location.reload();return;}
      if(busy||blocked||Object.keys(pending).length||!window.canRefreshRitmo?.())return;
      if(fingerprint(data.plan)!==fingerprint(window.PLAN)){location.reload();return;}
      let changed=false;
