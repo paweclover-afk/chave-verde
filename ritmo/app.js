@@ -1,5 +1,10 @@
 'use strict';
 const $=id=>document.getElementById(id),T=Tracker,P=window.PLAN;
+const profile=window.RitmoProfile;
+document.querySelector('aside .sub').textContent=profile.name.toUpperCase()+' · SUA ROTINA';
+document.querySelector('aside [data-view=daybyday]').textContent='☑ DayByDay';
+document.querySelector('header b').textContent='Plano de '+profile.name;
+document.querySelector('.avatar').textContent=profile.name.slice(0,2).toUpperCase();
 const fmt=n=>n===null?'—':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
 const dateLabel=k=>new Date(k+'T12:00:00').toLocaleDateString('pt-BR');
 let storageWarning=false;
@@ -20,7 +25,7 @@ const key=()=>T.dateKey(selected),dayWorkout=()=>P.workouts.find(w=>!w.archived&
 function switchView(v){if(v==='financeiro')v='finance';if($('moremenu').open)$('moremenu').close();view=v;history.replaceState(null,'','#'+v);render();document.querySelector('#'+v).scrollIntoView({behavior:'auto',block:'start'});}
 function changeDate(d){if(Number.isNaN(d.getTime()))return;selected=d;render();}
 function agenda(){
- const k=key();if(!state.agenda[k]){
+ const k=key();if(profile.legacyRoutine===false){state.agenda[k]??=[];return state.agenda[k];}if(!state.agenda[k]){
  const w=dayWorkout();state.agenda[k]=[
  {id:'meal0',time:'08:00',name:'Café da manhã',type:'meal',details:'Opção 1 ou mingau de aveia · plano da nutricionista'},
  {id:'meal1',time:'13:00',name:'Almoço',type:'meal',details:'Wrap ou comida · plano da nutricionista'},
@@ -120,7 +125,7 @@ function celebrateCompletion(items){
 }
 function render(){
  document.body.dataset.screen=view;
- const titles={finance:['Financeiro','Despesas, acordos e vencimentos da Leonarda.'],daybyday:['DayByDay','Sua rotina, um checkbox de cada vez.'],diary:['Meu diário','Seus registros de cada dia, guardados para consultar depois.'],overview:['Leonarda, no seu ritmo.','Marque suas atividades do dia e acompanhe seu progresso.'],training:['Meu treino e minhas cargas','Confira a data, preencha as séries e toque em Salvar exercício.'],mobility:['Mobilidade e alongamentos','Veja a sequência e marque o que você fez.'],food:['Minhas refeições','Consulte os horários, as porções e as opções do seu plano.'],history:['Minha evolução','Veja como as cargas mudaram de um treino para o outro.']};
+ const titles={finance:['Financeiro','Suas despesas, acordos e vencimentos.'],daybyday:['DayByDay','Sua rotina, um checkbox de cada vez.'],diary:['Meu diário','Seus registros de cada dia, guardados para consultar depois.'],overview:[profile.name+', no seu ritmo.','Marque suas atividades do dia e acompanhe seu progresso.'],training:['Meu treino e minhas cargas','Confira a data, preencha as séries e toque em Salvar exercício.'],mobility:['Mobilidade e alongamentos','Veja a sequência e marque o que você fez.'],food:['Minhas refeições','Consulte os horários, as porções e as opções do seu plano.'],history:['Minha evolução','Veja como as cargas mudaram de um treino para o outro.']};
  $('pagetitle').textContent=titles[view][0];$('pageintro').textContent=titles[view][1];$('homehero').hidden=view!=='overview';document.querySelector('.stats').hidden=['daybyday','finance'].includes(view);document.querySelector('.datecard').hidden=view==='finance';$('add').hidden=view==='finance';$('add').textContent='+ Nova atividade';
 
  document.querySelectorAll('.view').forEach(n=>n.hidden=n.id!==view);
@@ -136,7 +141,7 @@ function render(){
  const sets=state.sessions.filter(s=>s.date===key()).reduce((sum,s)=>sum+T.summary(s).sets,0);
  $('setcount').replaceChildren(document.createTextNode(sets+' '),el('small','séries'));
  $('waterstat').replaceChildren(document.createTextNode(fmt(water*.25)+' '),el('small','litros'));$('cups').textContent=water+' copos';
- const w=dayWorkout();$('herotitle').textContent=w?'Hoje tem '+w.title.toLocaleLowerCase('pt-BR')+'.':'Fim de semana no seu ritmo.';
+ const w=dayWorkout();$('herotitle').textContent=w?'Hoje tem '+w.title.toLocaleLowerCase('pt-BR')+'.':(profile.legacyRoutine!==false?'Fim de semana no seu ritmo.':'Seu dia, no seu ritmo.');
  if(view==='overview'||view==='daybyday'){const content=$('daybydaycontent');$(view==='overview'?'homechecklist':'daybyday').append(content);renderDaybyday();}if(view==='diary')renderDiary();if(view==='overview')renderAgenda();if(view==='training')renderTraining();if(view==='mobility')renderMobility();if(view==='food')renderFood();if(view==='history'){renderEvolution();renderHistory();}
  if(view==='overview')renderHomeLayout();
 }
@@ -157,8 +162,9 @@ function openActivity(item){editing=item||null;$('modaltitle').textContent=item?
 function renderTraining(){
  const w=chosenWorkout();renderSessionNav(w);$('workouttabs').replaceChildren();for(const t of [...P.workouts.filter(t=>!t.archived||t.id===w?.id),{id:'off',title:'Descanso / cardio'}]){const b=el('button',t.id==='off'?t.title:(t.archived?'Histórico':['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][t.day])+' · '+t.title,(w?.id||'off')===t.id?'active':'');b.setAttribute('aria-pressed',(w?.id||'off')===t.id);b.onclick=()=>{state.selections[key()]=t.id;persist();render();};$('workouttabs').append(b);}
  const content=$('workoutcontent');content.replaceChildren();
+ if(!w&&profile.legacyRoutine===false){content.append(el('h2','Nenhum treino selecionado','trainingheading'),el('p','Importe seu treino em PDF para começar a registrar suas cargas.','smallnote'));return;}
  if(!w){content.append(el('h2','OFF de musculação','trainingheading'),el('p','Sábado e domingo: cardio de 40 min, 120–140 bpm.','cardio'),el('p','Se realizou outro treino nesta data, selecione-o acima para registrar.','smallnote'));return;}
- const heading=el('div',undefined,'trainingheading');heading.append(el('h2','Treino '+w.id.slice(1)+' · '+w.title),el('p','Prescrição de Lucas Ferreira · mantenha as orientações do plano original.','smallnote'));content.append(heading,el('p','Cardio do plano: 30 min · 120–140 bpm','cardio'),el('p','3. Em cada exercício, digite o peso que usou e as repetições que fez. Depois toque em Salvar exercício. Se não realizou uma série, deixe os campos dela vazios.','smallnote'));
+ const heading=el('div',undefined,'trainingheading');heading.append(el('h2','Treino '+w.id.slice(1)+' · '+w.title),el('p',profile.legacyRoutine!==false?'Prescrição de Lucas Ferreira · mantenha as orientações do plano original.':'Siga as orientações do seu plano de treino.','smallnote'));content.append(heading,el('p',profile.legacyRoutine!==false?'Cardio do plano: 30 min · 120–140 bpm':'Confira as orientações de cardio no seu plano.','cardio'),el('p','3. Em cada exercício, digite o peso que usou e as repetições que fez. Depois toque em Salvar exercício. Se não realizou uma série, deixe os campos dela vazios.','smallnote'));
  for(const e of w.exercises)content.append(exerciseForm(e));
  $('guide').replaceChildren();for(const [title,body] of Object.entries(P.guide)){const p=el('p');p.append(el('strong',title+': '),document.createTextNode(body));$('guide').append(p);}
 }
@@ -188,8 +194,8 @@ function exerciseForm(e){
  updateComparison();section.append(form,comparison);const hist=el('button','Ver histórico deste exercício →','historylink');hist.onclick=()=>{historyExercise=e.id;historyContext=T.context(makeRecord());switchView('history');};section.append(hist);
  if(saved){const remove=el('button','Remover registro desta data','historylink');remove.style.cssText='display:block;color:#8c5d51;font-size:11px';remove.onclick=()=>{const copy=structuredClone(state.sessions.find(s=>s.date===d&&s.exercise===e.id));state.sessions=state.sessions.filter(s=>!(s.date===d&&s.exercise===e.id));drafts.delete(dk);dirty=drafts.size>0;persist();render();toast('Registro removido.',()=>{state.sessions=state.sessions.filter(s=>!(s.date===d&&s.exercise===e.id));state.sessions.push(copy);persist();render();});};section.append(remove);}return section;
 }
-function renderMobility(){const k=key();state.mobility[k]??=Array(6).fill(false);$('mobilitylist').replaceChildren();P.mobility.forEach(([name,reps],i)=>{const row=el('div',undefined,'event'),body=el('div',undefined,'eventbody'),done=state.mobility[k][i],check=el('button',done?'✓':'','check'+(done?' done':''));body.append(el('strong',name),el('small',reps));check.setAttribute('aria-label',(done?'Desmarcar ':'Concluir ')+name);check.setAttribute('aria-pressed',!!done);check.onclick=()=>{state.mobility[k][i]=!done;persist();renderMobility();};row.append(el('div',String(i+1).padStart(2,'0'),'time'),body,check);$('mobilitylist').append(row);});}
-function renderFood(){if(state.foodPlans['2026-10-29']?.format==='four-meals')return renderFourMeals();if(key()>='2026-10-29'&&state.foodPlans['2026-10-29'])return renderUpdatedFood();return renderOriginalFood();}
+function renderMobility(){if(!P.mobility.length){$('mobilitylist').replaceChildren(el('p','Nenhuma sequência de mobilidade cadastrada.','smallnote'));return;}const k=key();state.mobility[k]??=Array(6).fill(false);$('mobilitylist').replaceChildren();P.mobility.forEach(([name,reps],i)=>{const row=el('div',undefined,'event'),body=el('div',undefined,'eventbody'),done=state.mobility[k][i],check=el('button',done?'✓':'','check'+(done?' done':''));body.append(el('strong',name),el('small',reps));check.setAttribute('aria-label',(done?'Desmarcar ':'Concluir ')+name);check.setAttribute('aria-pressed',!!done);check.onclick=()=>{state.mobility[k][i]=!done;persist();renderMobility();};row.append(el('div',String(i+1).padStart(2,'0'),'time'),body,check);$('mobilitylist').append(row);});}
+function renderFood(){if(!P.meals?.length&&!state.foodPlans['2026-10-29']?.meals?.length){$('mealcontent').replaceChildren(el('p','Nenhum plano alimentar cadastrado. Use Importar dieta em PDF para adicionar seu plano.','smallnote'));return;}if(state.foodPlans['2026-10-29']?.format==='four-meals')return renderFourMeals();if(key()>='2026-10-29'&&state.foodPlans['2026-10-29'])return renderUpdatedFood();return renderOriginalFood();}
 function renderOriginalFood(){const k=key();state.mealchoices[k]??=[0,3,5,6];$('mealcontent').replaceChildren();[['08:00','Café da manhã',0,1],['13:00','Almoço',2,3],['18:00','Lanche da tarde',4,5],['22:30','Jantar',6,7]].forEach(([time,title,a,b],i)=>{const section=el('section',undefined,'mealblock');section.append(el('h3',time+' · '+title));const label=el('label','Opção desta data'),select=el('select');for(const j of [a,b]){const option=el('option',P.meals[j].title);option.value=j;select.append(option);}if(![a,b].includes(state.mealchoices[k][i]))state.mealchoices[k][i]=a;select.value=state.mealchoices[k][i];select.onchange=()=>{state.mealchoices[k][i]=Number(select.value);persist();renderFood();};label.append(select);section.append(label);const meal=P.meals[Number(select.value)],card=el('div',undefined,'mealchoice');card.append(el('pre',meal.ingredients,'mealtext'));for(const sub of meal.substitutions){const detail=el('details'),split=sub.indexOf(':');detail.append(el('summary',split>=0?sub.slice(0,split):'Substituições'),el('pre',split>=0?sub.slice(split+1).trim():sub,'mealtext'));card.append(detail);}card.append(el('div','Fonte: plano alimentar · página '+meal.page,'label'));section.append(card);$('mealcontent').append(section);});}
 function evolutionGroups(){
  const groups=new Map(),period=new Set(evolutionDates().map(T.dateKey));
@@ -207,7 +213,7 @@ function evolutionDates(endDate=new Date(),length=30){
 }
 function renderEvolution(dates=evolutionDates(),grid=$('evolutioncards'),period=$('evolutionperiod')){
  const start=T.dateKey(dates[0]),end=T.dateKey(dates.at(-1));
- period.textContent='Leonarda Cristina Di Vita · '+dateLabel(start)+' a '+dateLabel(end);
+ period.textContent=(profile.fullName||profile.name)+' · '+dateLabel(start)+' a '+dateLabel(end);
  grid.replaceChildren();
  if(grid===$('evolutioncards'))$('exportevolution').disabled=!state.sessions.some(s=>s.date>=start&&s.date<=end);
  const days=new Map(dates.map(date=>[T.dateKey(date),date.getDay()]));
@@ -430,9 +436,9 @@ function daybydayItems(d=key()){
  {id:'workout',time:'19:00',name:w?w.title:'Cardio · descanso da musculação',details:w?'Treino do plano + cardio 30 min, 120–140 bpm. Consulte Treinos e cargas.':'Cardio 40 min, 120–140 bpm, conforme plano.',category:'health'},
  {id:'dinner',time:state.foodPlans['2026-10-29']?.format==='four-meals'?'21:00':state.mealchoices[d]?.[3]===7?'20:00':'21:00',name:'Refeição 3',details:'Seguir quantidades e alternativas do plano alimentar.',category:'health'},
  {id:'reading',time:'23:00',name:'Leitura',details:'Seu momento de leitura.',category:'study'}
- ].map(x=>({...x,done:false}));persist();
+ ].map(x=>({...x,done:false}));if(profile.legacyRoutine===false)state.daybyday[d].items=[];persist();
  }
- if(d>='2026-10-29'){let changed=false;for(const x of state.daybyday[d].items){const time=x.id==='breakfast'?'11:00':x.id==='lunch'?'16:00':x.id==='dinner'?(state.foodPlans['2026-10-29']?.format==='four-meals'?'21:00':state.mealchoices[d]?.[3]===7?'20:00':'21:00'):null;if(time&&x.time!==time){x.time=time;changed=true;}}const before=state.daybyday[d].items.length;state.daybyday[d].items=state.daybyday[d].items.filter(x=>x.id!=='snack'||x.done);if(changed||before!==state.daybyday[d].items.length)persist();}
+ if(profile.legacyRoutine!==false&&d>='2026-10-29'){let changed=false;for(const x of state.daybyday[d].items){const time=x.id==='breakfast'?'11:00':x.id==='lunch'?'16:00':x.id==='dinner'?(state.foodPlans['2026-10-29']?.format==='four-meals'?'21:00':state.mealchoices[d]?.[3]===7?'20:00':'21:00'):null;if(time&&x.time!==time){x.time=time;changed=true;}}const before=state.daybyday[d].items.length;state.daybyday[d].items=state.daybyday[d].items.filter(x=>x.id!=='snack'||x.done);if(changed||before!==state.daybyday[d].items.length)persist();}
  if(d>='2026-11-03'&&state.foodPlans['2026-10-29']?.format==='four-meals'&&!state.daybyday[d].items.some(x=>x.id==='snack-v2')){state.daybyday[d].items.push({id:'snack-v2',time:'18:00',name:'Lanche da tarde',details:'Plano alimentar de 03/11/2026. Horário sugerido e ajustável.',category:'health',done:false});persist();}
  const extraPlan=Object.values(state.foodPlans||{}).filter(p=>p.routineExtrasFrom&&p.routineExtrasFrom<=d&&Array.isArray(p.routineExtras)).sort((a,b)=>b.routineExtrasFrom.localeCompare(a.routineExtrasFrom))[0];
  if(extraPlan){let changed=false;for(const x of extraPlan.routineExtras){const existing=state.daybyday[d].items.find(y=>y.id===x.id);if(!existing){const merged=Array.isArray(x.replaces)?state.daybyday[d].items.filter(y=>x.replaces.includes(y.id)):[];state.daybyday[d].items.push({...x,done:merged.length>0&&merged.length===x.replaces?.length&&merged.every(y=>y.done)});changed=true;}else if((x.configRevision||0)>(existing.configRevision||0)){const done=existing.done;Object.assign(existing,x,{done});changed=true;}}const retired=extraPlan.routineExtras.flatMap(x=>Array.isArray(x.replaces)?x.replaces:[]);const before=state.daybyday[d].items.length;state.daybyday[d].items=state.daybyday[d].items.filter(x=>!retired.includes(x.id));if(changed||before!==state.daybyday[d].items.length)persist();}
@@ -453,8 +459,8 @@ function daybydayProgress(title,done,total){
 }
 function renderDaybyday(){
  const content=$('daybydaycontent'),d=key(),items=daybydayItems(),done=items.filter(x=>x.done).length;content.replaceChildren();
- const intro=el('div',undefined,'card db-intro');intro.append(el('span','DAYBYDAY','tag'),el('h2','Leonarda, um dia de cada vez.'),el('p','Cada atividade marcada conta para a porcentagem, inclusive as opcionais. Toque em uma data no calendário para consultar ou registrar outro dia.','smallnote'));
- const source=el('details');source.append(el('summary','Sobre esta rotina'),el('p','Rotina da Leonarda baseada nos planos enviados: refeições conforme o plano vigente na aba Alimentação, treino às 19h e leitura às 23h. A mobilidade às 18h45 é uma sugestão ajustável. Consulte as porções e os exercícios nas abas Alimentação e Treinos. O Início e o DayByDay mostram as mesmas marcações.','smallnote'));intro.append(source);content.append(intro);
+ const intro=el('div',undefined,'card db-intro');intro.append(el('span','DAYBYDAY','tag'),el('h2',profile.name+', um dia de cada vez.'),el('p','Cada atividade marcada conta para a porcentagem, inclusive as opcionais. Toque em uma data no calendário para consultar ou registrar outro dia.','smallnote'));
+ const source=el('details');source.append(el('summary','Sobre esta rotina'),el('p','Sua rotina baseada nos planos enviados: refeições conforme o plano vigente na aba Alimentação, treino às 19h e leitura às 23h. A mobilidade às 18h45 é uma sugestão ajustável. Consulte as porções e os exercícios nas abas Alimentação e Treinos. O Início e o DayByDay mostram as mesmas marcações.','smallnote'));if(profile.legacyRoutine!==false)intro.append(source);content.append(intro);
  const daily=el('section',undefined,'card db-daily'),title=el('div',undefined,'title'),actions=el('div',undefined,'db-actions'),add=el('button','+ Atividade','secondary'),reset=el('button','Desmarcar o dia','secondary');
  add.onclick=()=>editDaybyday();reset.disabled=!done;reset.onclick=()=>{if(!confirm('Desmarcar apenas as atividades DayByDay de '+dateLabel(d)+'?'))return;const snapshot=structuredClone(items);items.forEach(x=>x.done=false);persist();render();toast('Marcações do dia removidas.',()=>{state.daybyday[d].items=snapshot;persist();render();});};actions.append(add,reset);title.append(el('h3',selected.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})),actions);daily.append(title,daybydayProgress('Atividades concluídas no dia',done,items.length));
  const list=el('div',undefined,'db-timeline');
