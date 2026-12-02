@@ -7,7 +7,7 @@ const finance=require('../ritmo/personal-finance.js');
 async function cloudHarness(statusCode){
  const elements=new Map(),storage=new Map();let requests=0,loads=0;
  const document={addEventListener(){},getElementById(id){if(!elements.has(id))elements.set(id,{dataset:{}});return elements.get(id);},createElement(tag){const children=new Map();return {tag,setAttribute(){},append(...nodes){for(const node of nodes)children.set(node.tag,node);},querySelector(tag){return children.get(tag);}};},body:{append(){}}};
- const ctx={document,window:{addEventListener(){}},localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)},setTimeout(){},clearTimeout(){},setInterval(){},structuredClone,crypto:require('node:crypto').webcrypto,URL,Date,Tracker:{financeDay:'2000-01-01'},RitmoMerge:merge,fetch:async(url)=>{
+ const ctx={document,window:{addEventListener(){}},localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)},setTimeout(){},clearTimeout(){},setInterval(){},structuredClone,crypto:require('node:crypto').webcrypto,URL,Date,Tracker:{financeDay:'2000-01-01'},RitmoPersonalPlan:require('../ritmo/personal-plan.js'),RitmoMerge:merge,fetch:async(url)=>{
   if(url.endsWith('load'))return {ok:true,json:async()=>({user:{id:'test',email:'test@example.invalid'},plan:{workouts:[]},days:[{day:'2026-11-18',revision:++loads+1,payload:{water:loads===1?9:10}}]})};
   if(url.endsWith('message'))return {ok:true,json:async()=>({message:null})};
   requests++;return {ok:false,status:statusCode,json:async()=>({error:'Valor inválido de teste'})};
