@@ -13,3 +13,18 @@
 .preview-line{height:6px;width:70%;border-radius:4px;background:#777}
 .preview-action{height:20px;width:85%;border-radius:6px;background:#f9a8d4}.preview-light .preview-action{background:#c9e2a2}
 @media(max-width:380px){.profile-themes{gap:10px}.profile-theme{padding:10px}.profile-preview{padding:10px}}
+:root[data-palette=carbon]{--bg:#101214;--ink:#f3f4f6;--muted:#c0c5cc;--green:#d2d7df;--lime:#f1f3f6;--line:#3a3f46;--panel:#191c20;--panel-soft:#23272d;--control:#121518;--selected:#353b43}
+:root[data-palette=ocean]{--bg:#07131f;--ink:#f1f7ff;--muted:#bbcede;--green:#7dd3fc;--lime:#c0ecff;--line:#29465e;--panel:#102334;--panel-soft:#193247;--control:#0a1a29;--selected:#234e6b}
+:root[data-palette=forest]{--bg:#081610;--ink:#f0faf4;--muted:#bdd3c5;--green:#86efac;--lime:#c5f8d7;--line:#2c4b39;--panel:#11261b;--panel-soft:#1b3527;--control:#0b1c13;--selected:#28583b}
+.preview-carbon{background:#101214}.preview-carbon .preview-panel{background:#23272d}.preview-carbon .preview-action{background:#d2d7df}
+.preview-ocean{background:#07131f}.preview-ocean .preview-panel{background:#193247}.preview-ocean .preview-action{background:#7dd3fc}
+.preview-forest{background:#081610}.preview-forest .preview-panel{background:#1b3527}.preview-forest .preview-action{background:#86efac}
+[data-palette=carbon] .primary,[data-palette=ocean] .primary,[data-palette=forest] .primary{color:#101214}
+[data-theme=dark][data-palette] .day.selected,[data-theme=dark][data-palette] .db-calday.selected{background:var(--selected);border-color:var(--green)}
+[data-theme=dark][data-palette] #starttraining{background:var(--green);color:#101214}
+[data-theme=dark][data-palette] .db-calday::before,[data-theme=dark][data-palette] .db-calday::after{background:var(--green)}
+[data-theme=dark][data-palette] .db-calday.active{border-color:var(--green);color:var(--ink)}
+[data-theme=dark][data-palette] .db-done{background:var(--selected)}
+[data-theme=dark][data-palette] .db-done .db-body strong{color:var(--muted)}
+[data-theme=dark][data-palette] #finance{--pf-border:var(--line);--pf-control:var(--control);--pf-accent:var(--green);--pf-accent-text:#101214}
+:root[data-palette=carbon],:root[data-palette=ocean],:root[data-palette=forest]{--pf-bg:var(--bg);--pf-surface:var(--panel);--pf-text:var(--ink);--pf-muted:var(--muted);--pf-border:var(--line);--pf-control:var(--control);--pf-accent:var(--green);--pf-accent-text:#101214;--pf-balance-bg:var(--selected);--pf-balance-text:var(--lime);--pf-preview-bg:var(--selected);--pf-preview-text:var(--lime);--pf-receipt:var(--panel-soft)}

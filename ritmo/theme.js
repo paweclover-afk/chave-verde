@@ -1,19 +1,19 @@
 (function(){
  'use strict';
  const root=document.documentElement;let accountKey='ritmo-black-pink-v1';
- const themes=[{id:'dark',name:'Preto e rosa',description:'Fundo preto com destaques em rosa.'},{id:'light',name:'Claro',description:'Fundo claro com detalhes em verde.'}];
+ const themes=[{id:'dark',name:'Preto e rosa',description:'Fundo preto com destaques em rosa.'},{id:'light',name:'Claro',description:'Fundo claro com detalhes em verde.'},{id:'carbon',name:'Carbon',description:'Grafite e prata, com visual sóbrio.'},{id:'ocean',name:'Oceano',description:'Azul profundo com detalhes em azul-céu.'},{id:'forest',name:'Floresta',description:'Verde escuro com detalhes em menta.'}];
  const valid=theme=>themes.some(t=>t.id===theme);
  function read(key){try{return localStorage.getItem(key);}catch{return null;}}
- root.dataset.theme=read(accountKey)==='light'?'light':'dark';
- function updateTheme(){const dark=root.dataset.theme==='dark',button=document.getElementById('theme-toggle');if(button){button.textContent='Tema: '+(dark?'Preto e rosa':'Claro');button.setAttribute('aria-pressed',String(dark));button.setAttribute('aria-label',dark?'Ativar tema claro':'Ativar tema escuro');}document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#050505':'#f5f6f2');}
- function set(theme,notify=true){if(!valid(theme))return;root.dataset.theme=theme;try{localStorage.setItem(accountKey,theme);}catch{}updateTheme();if(notify)window.dispatchEvent(new CustomEvent('ritmo-theme-change',{detail:{theme}}));}
- window.RitmoTheme={themes,get:()=>root.dataset.theme,set,bindAccount(id,online){accountKey='ritmo-theme-'+id;set(valid(online)?online:(read(accountKey)||'dark'),false);}};
+ root.dataset.theme=read(accountKey)==='light'?'light':'dark';root.dataset.palette='dark';
+ function updateTheme(){const dark=root.dataset.theme==='dark',button=document.getElementById('theme-toggle');if(button){button.textContent='Tema: '+(dark?'Preto e rosa':'Claro');button.setAttribute('aria-pressed',String(dark));button.setAttribute('aria-label',dark?'Ativar tema claro':'Ativar tema escuro');}document.querySelector('meta[name="theme-color"]')?.setAttribute('content',({carbon:'#101214',ocean:'#07131f',forest:'#081610'})[root.dataset.palette]||(dark?'#050505':'#f5f6f2'));}
+ function set(theme,notify=true){if(!valid(theme))return;root.dataset.theme=theme==='light'?'light':'dark';root.dataset.palette=theme;try{localStorage.setItem(accountKey,theme);}catch{}updateTheme();if(notify)window.dispatchEvent(new CustomEvent('ritmo-theme-change',{detail:{theme}}));}
+ window.RitmoTheme={themes,get:()=>root.dataset.palette==='dark'&&root.dataset.theme==='light'?'light':root.dataset.palette,set,bindAccount(id,online){accountKey='ritmo-theme-'+id;set(valid(online)?online:(read(accountKey)||'dark'),false);}};
  updateTheme();let promptEvent=null;
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;const native=document.getElementById('install-native');if(native)native.hidden=false;});
  window.addEventListener('appinstalled',()=>{promptEvent=null;document.getElementById('install-app').hidden=true;document.getElementById('install-help').close();});
  window.addEventListener('DOMContentLoaded',()=>{
   updateTheme();const dialog=document.getElementById('install-help'),install=document.getElementById('install-app');
-  document.getElementById('theme-toggle').onclick=()=>set(root.dataset.theme==='dark'?'light':'dark');
+  const toggle=document.getElementById('theme-toggle');if(toggle)toggle.onclick=()=>set(root.dataset.theme==='dark'?'light':'dark');
   if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)install.hidden=true;
   install.onclick=()=>{document.getElementById('install-native').hidden=!promptEvent;document.getElementById('install-status').textContent='';dialog.showModal();};
   document.getElementById('install-close').onclick=()=>dialog.close();
