@@ -39,3 +39,11 @@
 .preview-carbon{background:linear-gradient(135deg,#0d1014,#48515f 48%,#15191f)}
 .preview-carbon .preview-panel{background:linear-gradient(120deg,#454f5d,#20252c 45%,#353e49);box-shadow:inset 0 1px 0 #ffffff55}
 .preview-carbon .preview-action{background:linear-gradient(110deg,#919eaf,#f4f6fa 40%,#a7b3c3 75%,#dce2eb)}
+/* Preto Carbon: black weave, without bright metallic surfaces. */
+:root[data-palette=carbon]{--bg:#050607;--panel:#0d0f11;--panel-soft:#14171a;--control:#08090b;--selected:#22262b;--line:#34393f;--green:#c0c6ce;--lime:#e3e6eb;--muted:#b8bec7;--metal-surface:repeating-linear-gradient(45deg,#ffffff03 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,#00000022 0 2px,transparent 2px 6px),linear-gradient(130deg,#171a1e,#0a0c0e 60%,#121518);--metal-silver:linear-gradient(130deg,#292e35,#14171c 55%,#242930)}
+[data-palette=carbon] body{background:#050607}
+[data-palette=carbon] .primary,[data-palette=carbon] #starttraining,[data-palette=carbon] .pf-primary{color:#f2f4f7!important;border:1px solid #59616c;box-shadow:inset 0 1px 0 #ffffff12,0 3px 9px #0005;text-shadow:none}
+[data-palette=carbon] .secondary{background:linear-gradient(145deg,#191d22,#0b0d10);border-color:#3e454f;color:#f3f5f8;box-shadow:inset 0 1px 0 #ffffff0a}
+.preview-carbon{background:#050607}
+.preview-carbon .preview-panel{background:repeating-linear-gradient(45deg,#ffffff06 0 2px,transparent 2px 6px),linear-gradient(130deg,#1d2228,#090b0e);box-shadow:inset 0 1px 0 #ffffff16}
+.preview-carbon .preview-action{background:linear-gradient(130deg,#353c46,#15191f);border:1px solid #58616e}
