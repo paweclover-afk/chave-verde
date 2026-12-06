@@ -594,3 +594,13 @@ function renderProfile(){
 window.addEventListener('ritmo-theme-change',event=>{
  state.profileSettings={theme:event.detail.theme};persist();if(view==='profile')renderProfile();
 });
+
+window.RitmoAssistant.mount(offset=>{
+ const date=new Date();date.setDate(date.getDate()+offset);const d=T.dateKey(date);
+ const food=state.foodPlans['2026-10-29'];let meals=[],foodNotes='';
+ if(food?.groups?.length){meals=food.groups.map(g=>({title:g.title,time:g.time,text:g.options.map((o,i)=>'Opção '+(i+1)+':\n'+food.meals[o.index].ingredients+'\n'+(food.meals[o.index].substitutions||[]).join('\n')).join('\n\n')}));}
+ else if(food?.meals?.length){meals=food.meals.map(m=>({title:m.title,time:m.time||'',text:m.ingredients+'\n'+(m.substitutions||[]).join('\n')}));}
+ else if(P.personalDiet){meals=P.personalDiet.meals;foodNotes=P.personalDiet.notes;}
+ else if(P.meals?.length){meals=P.meals.map(m=>({title:m.title,time:m.time||'',text:m.ingredients+'\n'+(m.substitutions||[]).join('\n')}));}
+ return {name:profile.name,date:d,dateLabel:date.toLocaleDateString('pt-BR'),time:offset?'00:00':String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0'),tasks:daybydayItems(d).map(x=>({...x})),meals,foodNotes,water:(state.water[d]||0)*.25,workout:RitmoPersonalPlan.workoutForDate(P,d)};
+});
