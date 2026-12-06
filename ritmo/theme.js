@@ -1,7 +1,7 @@
 (function(){
  'use strict';
  const root=document.documentElement;let accountKey='ritmo-black-pink-v1';
- const themes=[{id:'dark',name:'Preto e rosa',description:'Fundo preto com destaques em rosa.'},{id:'light',name:'Claro',description:'Fundo claro com detalhes em verde.'},{id:'carbon',name:'Carbon',description:'Grafite e prata, com visual sóbrio.'},{id:'ocean',name:'Oceano',description:'Azul profundo com detalhes em azul-céu.'},{id:'forest',name:'Floresta',description:'Verde escuro com detalhes em menta.'}];
+ const themes=[{id:'dark',name:'Preto e rosa',description:'Fundo preto com destaques em rosa.'},{id:'light',name:'Claro',description:'Fundo claro com detalhes em verde.'},{id:'carbon',name:'Carbon metálico',description:'Aço escovado, grafite e brilho prateado.'},{id:'ocean',name:'Oceano',description:'Azul profundo com detalhes em azul-céu.'},{id:'forest',name:'Floresta',description:'Verde escuro com detalhes em menta.'}];
  const valid=theme=>themes.some(t=>t.id===theme);
  function read(key){try{return localStorage.getItem(key);}catch{return null;}}
  root.dataset.theme=read(accountKey)==='light'?'light':'dark';root.dataset.palette='dark';

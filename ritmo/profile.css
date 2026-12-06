@@ -28,3 +28,14 @@
 [data-theme=dark][data-palette] .db-done .db-body strong{color:var(--muted)}
 [data-theme=dark][data-palette] #finance{--pf-border:var(--line);--pf-control:var(--control);--pf-accent:var(--green);--pf-accent-text:#101214}
 :root[data-palette=carbon],:root[data-palette=ocean],:root[data-palette=forest]{--pf-bg:var(--bg);--pf-surface:var(--panel);--pf-text:var(--ink);--pf-muted:var(--muted);--pf-border:var(--line);--pf-control:var(--control);--pf-accent:var(--green);--pf-accent-text:#101214;--pf-balance-bg:var(--selected);--pf-balance-text:var(--lime);--pf-preview-bg:var(--selected);--pf-preview-text:var(--lime);--pf-receipt:var(--panel-soft)}
+/* Brushed graphite surfaces, solid text and restrained silver highlights. */
+:root[data-palette=carbon]{--bg:#0d0f12;--panel:#20242a;--panel-soft:#292f37;--control:#14171c;--selected:#3b424d;--line:#555e6b;--green:#dce2eb;--muted:#c6cdd7;--metal-surface:linear-gradient(125deg,#343b45 0%,#20252c 28%,#2b323c 49%,#1b2027 74%,#303741 100%);--metal-silver:linear-gradient(115deg,#909ba9 0%,#e0e6ee 23%,#f4f6fa 42%,#b1bbc9 69%,#dce2eb 100%)}
+[data-palette=carbon] body{background:radial-gradient(ellipse at 85% 0%,#30384466,transparent 55%),#0d0f12}
+[data-palette=carbon] .card,[data-palette=carbon] dialog,[data-palette=carbon] .cloudbar,[data-palette=carbon] #homehero,[data-palette=carbon] #homechecklist .db-item,[data-palette=carbon] .profile-theme{background:var(--metal-surface);border-color:var(--line);box-shadow:inset 0 1px 0 #e1e9f226,0 6px 18px #0003}
+[data-palette=carbon] .primary,[data-palette=carbon] #starttraining,[data-palette=carbon] .pf-primary{background:var(--metal-silver)!important;color:#11151b!important;border-color:#aeb8c6;box-shadow:inset 0 1px 0 #ffffffb3,0 3px 9px #0005;text-shadow:0 1px 0 #ffffff55}
+[data-palette=carbon] .secondary{background:linear-gradient(145deg,#343b46,#1a1f26);border-color:#586272;color:#f3f5f8;box-shadow:inset 0 1px 0 #ffffff12}
+[data-palette=carbon] input,[data-palette=carbon] textarea,[data-palette=carbon] select{background:#12161b;color:#f3f4f6;border-color:#657184}
+[data-palette=carbon] .pf-category,[data-palette=carbon] .pf-future,[data-palette=carbon] .pf-reserve{background:var(--metal-surface)}
+.preview-carbon{background:linear-gradient(135deg,#0d1014,#48515f 48%,#15191f)}
+.preview-carbon .preview-panel{background:linear-gradient(120deg,#454f5d,#20252c 45%,#353e49);box-shadow:inset 0 1px 0 #ffffff55}
+.preview-carbon .preview-action{background:linear-gradient(110deg,#919eaf,#f4f6fa 40%,#a7b3c3 75%,#dce2eb)}
