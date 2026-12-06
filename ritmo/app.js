@@ -125,13 +125,14 @@ function celebrateCompletion(items){
 }
 function render(){
  document.body.dataset.screen=view;
- const titles={finance:['Financeiro','Suas despesas, acordos e vencimentos.'],daybyday:['DayByDay','Sua rotina, um checkbox de cada vez.'],diary:['Meu diário','Seus registros de cada dia, guardados para consultar depois.'],overview:[profile.name+', no seu ritmo.','Marque suas atividades do dia e acompanhe seu progresso.'],training:['Meu treino e minhas cargas','Confira a data, preencha as séries e toque em Salvar exercício.'],mobility:['Mobilidade e alongamentos','Veja a sequência e marque o que você fez.'],food:['Minhas refeições','Consulte os horários, as porções e as opções do seu plano.'],history:['Minha evolução','Veja como as cargas mudaram de um treino para o outro.']};
- $('pagetitle').textContent=titles[view][0];$('pageintro').textContent=titles[view][1];$('homehero').hidden=view!=='overview';document.querySelector('.stats').hidden=['daybyday','finance'].includes(view);document.querySelector('.datecard').hidden=view==='finance';$('add').hidden=view==='finance';$('add').textContent='+ Nova atividade';
+ const titles={profile:['Meu perfil','Sua conta, do seu jeito.'],finance:['Financeiro','Suas despesas, acordos e vencimentos.'],daybyday:['DayByDay','Sua rotina, um checkbox de cada vez.'],diary:['Meu diário','Seus registros de cada dia, guardados para consultar depois.'],overview:[profile.name+', no seu ritmo.','Marque suas atividades do dia e acompanhe seu progresso.'],training:['Meu treino e minhas cargas','Confira a data, preencha as séries e toque em Salvar exercício.'],mobility:['Mobilidade e alongamentos','Veja a sequência e marque o que você fez.'],food:['Minhas refeições','Consulte os horários, as porções e as opções do seu plano.'],history:['Minha evolução','Veja como as cargas mudaram de um treino para o outro.']};
+ $('pagetitle').textContent=titles[view][0];$('pageintro').textContent=titles[view][1];$('homehero').hidden=view!=='overview';document.querySelector('.stats').hidden=['daybyday','finance','profile'].includes(view);document.querySelector('.datecard').hidden=['finance','profile'].includes(view);$('add').hidden=['finance','profile'].includes(view);$('add').textContent='+ Nova atividade';
 
  document.querySelectorAll('.view').forEach(n=>n.hidden=n.id!==view);
  document.querySelectorAll('nav button[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-current',b.dataset.view===view?'page':'false');});
- $('moremenu-toggle').classList.toggle('active',['mobility','history','diary','finance'].includes(view));$('datepick').value=key();$('dateLabel').textContent=selected.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ $('moremenu-toggle').classList.toggle('active',['mobility','history','diary','finance','profile'].includes(view));$('datepick').value=key();$('dateLabel').textContent=selected.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 
+ if(view==='profile'){renderProfile();return;}
  if(view==='finance'){renderFinance();return;}
  $('days').replaceChildren();let mon=new Date(selected);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);const b=el('button',undefined,'day'+(T.dateKey(d)===key()?' selected':''));b.append(document.createTextNode(d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')),el('b',d.getDate()));b.setAttribute('aria-label',d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));b.setAttribute('aria-pressed',T.dateKey(d)===key());b.onclick=()=>changeDate(d);$('days').append(b);}
@@ -577,3 +578,19 @@ $('home-today').onclick=()=>changeDate(new Date());
 new MutationObserver(()=>{if(view==='overview'){$('home-online').textContent=$('cloudstatus').dataset.kind==='saved'?'Salvo online':$('cloudstatus').dataset.kind==='error'?'Verificar sincronização':'Salvando…';}}).observe($('cloudstatus'),{attributes:true,childList:true,subtree:true});
 
 window.PlanImportBridge={before:async()=>{if(dirty||drafts.size)throw Error("Salve suas séries antes de atualizar o plano.");await window.RitmoCloud.flush();}};
+
+function renderProfile(){
+ const content=$('profile-content');content.replaceChildren();
+ const account=el('section',undefined,'card profile-account');account.append(el('span',profile.name.slice(0,2).toUpperCase(),'avatar'),el('h2',profile.fullName||profile.name),el('p',window.RitmoAccount.email,'smallnote'));
+ const appearance=el('section',undefined,'card');appearance.append(el('h3','Escolha seu tema'),el('p','Toque em um tema para aplicar. A preferência fica salva na sua conta e acompanha seus próximos acessos.','smallnote'));
+ const choices=el('div',undefined,'profile-themes');
+ for(const theme of window.RitmoTheme.themes){
+  const button=el('button',undefined,'profile-theme'),preview=el('span',undefined,'profile-preview preview-'+theme.id),mini=el('span',undefined,'preview-panel');mini.append(el('span',undefined,'preview-line'),el('span',undefined,'preview-action'));preview.append(mini);
+  button.type='button';button.setAttribute('aria-pressed',window.RitmoTheme.get()===theme.id?'true':'false');button.append(preview,el('strong',theme.name),el('span',theme.description,'smallnote'));button.onclick=()=>window.RitmoTheme.set(theme.id);choices.append(button);
+ }
+ appearance.append(choices);content.append(account,appearance);
+ const exit=el('button','Trocar de conta / Sair','secondary');exit.onclick=()=>document.getElementById('logout').click();content.append(exit);
+}
+window.addEventListener('ritmo-theme-change',event=>{
+ state.profileSettings={theme:event.detail.theme};persist();if(view==='profile')renderProfile();
+});
