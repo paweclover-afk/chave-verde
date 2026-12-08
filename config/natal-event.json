@@ -1,3 +1,4 @@
 {
-  "accessKeySha256": "ba9609bd3851f68aab41889976233aa9a7fe2ae50ec5c5815f313e22b17eb0a9"
+  "accessKeySha256": "ba9609bd3851f68aab41889976233aa9a7fe2ae50ec5c5815f313e22b17eb0a9",
+  "allowNameAccess": true
 }

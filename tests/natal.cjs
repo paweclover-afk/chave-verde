@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const root = path.resolve(__dirname, '..');
 const { JSDOM } = require(path.resolve(root, '../tmp/natal-test/node_modules/jsdom'));
 const key = 'test-guest-access-key-123456789012345';
-const config = { accessKeySha256: crypto.createHash('sha256').update(key).digest('hex') };
+const config = { accessKeySha256: crypto.createHash('sha256').update(key).digest('hex'), allowNameAccess: true };
 const objects = new Map();
 let bucketUpdates = 0;
 let bucketExists = false;
@@ -27,7 +27,7 @@ const client = { storage: {
   async updateBucket(name, opts) { assert.equal(opts.public, false); assert.ok(opts.allowedMimeTypes.includes('video/mp4')); bucketUpdates++; return {}; }
 } };
 function handler(file) {
-  const context = { module: { exports: {} }, Buffer, console, process: { env: { SUPABASE_URL: 'https://test', SUPABASE_SERVICE_ROLE_KEY: 'test-server-key' } }, require(name) { return name === 'crypto' ? crypto : name.includes('natal-event') ? config : { createClient: () => client }; } };
+  const context = { module: { exports: {} }, Buffer, console, process: { env: { SUPABASE_URL: 'https://test', SUPABASE_SERVICE_ROLE_KEY: 'test-server-key' } }, require(name) { return name === 'crypto' ? crypto : name.includes('natal-access') ? require('../lib/natal-access.cjs') : name.includes('natal-event') ? config : { createClient: () => client }; } };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'api', file), 'utf8'), context);
   return context.module.exports;
 }
@@ -44,8 +44,8 @@ async function uiTests() {
   const threads = new Map();
   let uploaded;
   const postBodies = [];
-  function page(saved) {
-    const dom = new JSDOM(fs.readFileSync(path.join(root, 'natal.html'), 'utf8'), { url: 'https://album.test/memorias' + (saved ? '' : '#chave=' + key), runScripts: 'outside-only' });
+  function page(saved, direct = false) {
+    const dom = new JSDOM(fs.readFileSync(path.join(root, 'natal.html'), 'utf8'), { url: 'https://album.test/memorias' + (saved || direct ? '' : '#chave=' + key), runScripts: 'outside-only' });
     const w = dom.window;
     if (saved) for (const [k,v] of Object.entries(saved)) w.localStorage.setItem(k,v);
     w.fetch = async (url, opts = {}) => {
@@ -106,7 +106,17 @@ async function uiTests() {
   assert.equal(reopened.window.document.getElementById('identificacao').hidden, true);
   assert.ok(reopened.window.document.getElementById('boas-vindas').textContent.includes('Karina'));
   assert.ok(!d.body.textContent.includes('Envie os arquivos originais, sem compressão.'));
-  dom.window.close(); reopened.window.close();
+  const direct = page(null, true); const directDoc = direct.window.document;
+  assert.equal(directDoc.getElementById('identidade-form').hidden, false);
+  assert.equal(directDoc.getElementById('conteudo').hidden, true);
+  directDoc.getElementById('nome').value = 'Cíntia';
+  directDoc.getElementById('identidade-form').dispatchEvent(new direct.window.Event('submit', { cancelable: true })); await settle();
+  assert.equal(directDoc.getElementById('conteudo').hidden, false);
+  assert.equal(directDoc.querySelectorAll('.photo').length, 2);
+  const headers = direct.window.eval('natalRequestHeaders()');
+  assert.equal(headers['X-Natal-Name'], encodeURIComponent('Cíntia'));
+  assert.equal(headers.Authorization, undefined);
+  dom.window.close(); reopened.window.close(); direct.window.close();
 }
 (async () => {
   assert.equal((await request(social, 'GET', null, { target: 'mural' }, 'wrong')).code, 401);
@@ -123,6 +133,11 @@ async function uiTests() {
   assert.ok(bucketUpdates > 0);
   assert.equal((await request(media, 'POST', { type: 'video/mp4', size: 52428801 })).code, 400);
   assert.equal((await request(media, 'POST', { type: 'image/svg+xml', size: 10 })).code, 400);
+  const access = require('../lib/natal-access.cjs');
+  assert.equal(access({ headers: { 'x-natal-name': encodeURIComponent('Cíntia'), 'x-natal-guest': crypto.randomUUID() } }, config), true);
+  assert.equal(access({ headers: {} }, config), false);
+  assert.equal(access({ headers: { 'x-natal-name': '%ZZ', 'x-natal-guest': crypto.randomUUID() } }, config), false);
+  assert.equal(access({ headers: { 'x-natal-name': 'Visitante', 'x-natal-guest': crypto.randomUUID() } }, { ...config, allowNameAccess: false }), false);
   await uiTests();
   console.log('OK: identificação persistente, nome, XSS, comentários por registro, mural, abas, vídeo original, tamanho e autorização.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

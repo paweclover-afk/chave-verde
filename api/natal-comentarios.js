@@ -1,15 +1,14 @@
 const { createClient } = require('@supabase/supabase-js');
-const { timingSafeEqual, randomUUID, createHash } = require('crypto');
+const { randomUUID } = require('crypto');
 const config = require('../config/natal-event.json');
+const natalAccess = require('../lib/natal-access.cjs');
 const BUCKET = 'memorias-comentarios';
 const MEDIA = /^\d{13}-[a-f0-9-]{36}\.(jpg|png|webp|heic|heif|mp4|mov|m4v|webm)$/;
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (!['GET', 'POST'].includes(req.method)) { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Método não permitido.' }); }
-  const hash = createHash('sha256').update((req.headers.authorization || '').replace(/^Bearer /, '')).digest();
-  const expected = Buffer.from(config.accessKeySha256, 'hex');
-  if (hash.length !== expected.length || !timingSafeEqual(hash, expected)) return res.status(401).json({ error: 'Abra as memórias pelo QR code do seu bilhete.' });
+  if (!natalAccess(req, config)) return res.status(401).json({ error: 'Informe seu nome para acessar os comentários.' });
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return res.status(503).json({ error: 'Os comentários ainda não estão disponíveis.' });
   const target = req.method === 'POST' ? req.body?.target : req.query?.target;
   if (typeof target !== 'string' || (target !== 'mural' && !MEDIA.test(target))) return res.status(400).json({ error: 'Conversa inválida.' });

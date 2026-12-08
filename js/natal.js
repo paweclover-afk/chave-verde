@@ -16,8 +16,14 @@ let natalLoading = false;
 let natalSending = false;
 let natalFiles = [];
 const natalSeen = new Set();
+function natalRequestHeaders() {
+  const headers = { 'Content-Type': 'application/json' };
+  if (natalKey) headers.Authorization = `Bearer ${natalKey}`;
+  if (natalGuest) { headers['X-Natal-Name'] = encodeURIComponent(natalGuest.name); headers['X-Natal-Guest'] = natalGuest.id; }
+  return headers;
+}
 async function natalApi(options = {}, offset = 0) {
-  const response = await fetch(`/api/natal?offset=${offset}`, { ...options, headers: { Authorization: `Bearer ${natalKey}`, 'Content-Type': 'application/json' }, cache: 'no-store' });
+  const response = await fetch(`/api/natal?offset=${offset}`, { ...options, headers: natalRequestHeaders(), cache: 'no-store' });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Não foi possível acessar o álbum.');
   return data;
@@ -47,7 +53,7 @@ natalInput.addEventListener('change', () => {
 });
 document.getElementById('envio').addEventListener('submit', async event => {
   event.preventDefault();
-  if (natalSending || !natalKey || !natalGuest || !natalFiles.length) return;
+  if (natalSending || !natalGuest || !natalFiles.length) return;
   natalSending = true;
   natalSelection(); natalSend.textContent = 'Publicando fotos e vídeos…';
   document.getElementById('envio').setAttribute('aria-busy', 'true');
@@ -140,7 +146,7 @@ for (const tab of ['album', 'recados']) document.getElementById(`aba-${tab}`).ad
 });
 
 async function natalCommentApi(target, options = {}, offset = 0) {
-  const response = await fetch(`/api/natal-comentarios?target=${encodeURIComponent(target)}&offset=${offset}`, { ...options, headers: { Authorization: `Bearer ${natalKey}`, 'Content-Type': 'application/json' }, cache: 'no-store' });
+  const response = await fetch(`/api/natal-comentarios?target=${encodeURIComponent(target)}&offset=${offset}`, { ...options, headers: natalRequestHeaders(), cache: 'no-store' });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Não foi possível acessar os comentários.');
   return data;
@@ -191,7 +197,4 @@ function natalThread(container, target) {
   refresh.addEventListener('click', () => load(true)); more.addEventListener('click', () => { if (next !== null) load(); });
   load(true);
 }
-if (!natalKey) {
-  document.getElementById('identidade-status').textContent = 'Para compartilhar fotos e vídeos, escaneie o QR code do seu bilhete.';
-  document.getElementById('identidade-form').hidden = true;
-} else if (natalGuest) { natalShowGuest(); natalLoad(true); }
+if (natalGuest) { natalShowGuest(); natalLoad(true); }

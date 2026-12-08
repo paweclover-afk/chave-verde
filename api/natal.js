@@ -1,15 +1,14 @@
 const { createClient } = require('@supabase/supabase-js');
-const { timingSafeEqual, randomUUID, createHash } = require('crypto');
+const { randomUUID } = require('crypto');
 const natalEvent = require('../config/natal-event.json');
+const natalAccess = require('../lib/natal-access.cjs');
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'video/x-m4v': 'm4v' };
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'no-referrer');
   if (!['GET', 'POST'].includes(req.method)) { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Método não permitido.' }); }
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return res.status(503).json({ error: 'O álbum ainda precisa ser configurado pelo anfitrião.' });
-  const supplied = createHash('sha256').update((req.headers.authorization || '').replace(/^Bearer /, '')).digest();
-  const secret = Buffer.from(natalEvent.accessKeySha256, 'hex');
-  if (supplied.length !== secret.length || !timingSafeEqual(supplied, secret)) return res.status(401).json({ error: 'Abra o álbum pelo QR code do seu bilhete.' });
+  if (!natalAccess(req, natalEvent)) return res.status(401).json({ error: 'Informe seu nome para entrar nas fotos e vídeos da festa.' });
   const client = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
   const storage = client.storage.from('fotos-natal');
   try {
