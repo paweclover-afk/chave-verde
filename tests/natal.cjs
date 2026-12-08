@@ -90,8 +90,17 @@ async function uiTests() {
   assert.equal(JSON.parse(w.localStorage.getItem('natal-guest')).name, 'Karina');
   const original = { name: 'festa.mp4', type: 'video/mp4', size: 25 };
   Object.defineProperty(d.getElementById('fotos'), 'files', { value: [original] });
+  d.getElementById('fotos').dispatchEvent(new w.Event('change'));
+  assert.equal(d.querySelectorAll('#arquivos-selecionados li').length, 1);
+  assert.ok(d.getElementById('selecao').textContent.includes('1 arquivo escolhido'));
+  assert.equal(d.querySelector('#arquivos-selecionados strong').textContent, 'festa.mp4');
+  d.querySelector('#arquivos-selecionados button').click();
+  assert.equal(d.getElementById('enviar').disabled, true);
+  assert.equal(d.getElementById('arquivos-selecionados').hidden, true);
+  d.getElementById('fotos').dispatchEvent(new w.Event('change'));
   d.getElementById('envio').dispatchEvent(new w.Event('submit', { cancelable: true })); await settle();
   assert.strictEqual(uploaded, original);
+  assert.equal(d.getElementById('arquivos-selecionados').hidden, true);
   const saved = Object.fromEntries(Object.keys(w.localStorage).map(k => [k, w.localStorage.getItem(k)]));
   const reopened = page(saved); await settle();
   assert.equal(reopened.window.document.getElementById('identificacao').hidden, true);

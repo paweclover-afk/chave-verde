@@ -14,6 +14,7 @@ const natalGallery = document.getElementById('galeria');
 let natalNext = 0;
 let natalLoading = false;
 let natalSending = false;
+let natalFiles = [];
 const natalSeen = new Set();
 async function natalApi(options = {}, offset = 0) {
   const response = await fetch(`/api/natal?offset=${offset}`, { ...options, headers: { Authorization: `Bearer ${natalKey}`, 'Content-Type': 'application/json' }, cache: 'no-store' });
@@ -21,17 +22,37 @@ async function natalApi(options = {}, offset = 0) {
   if (!response.ok) throw new Error(data.error || 'Não foi possível acessar o álbum.');
   return data;
 }
+function natalSelection() {
+  const list = document.getElementById('arquivos-selecionados');
+  list.replaceChildren(); list.hidden = !natalFiles.length;
+  const total = natalFiles.reduce((sum, file) => sum + file.size, 0);
+  document.getElementById('selecao').textContent = natalFiles.length ? `${natalFiles.length} ${natalFiles.length === 1 ? 'arquivo escolhido' : 'arquivos escolhidos'} · ${(total / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB` : 'Escolha os momentos que você quer compartilhar.';
+  document.getElementById('picker-title').textContent = natalFiles.length ? 'Escolher outros arquivos' : 'Adicionar fotos e vídeos';
+  document.getElementById('picker-help').textContent = natalFiles.length ? 'Toque para trocar a seleção' : 'Toque aqui para escolher na sua galeria';
+  for (const [index, file] of natalFiles.entries()) {
+    const row = document.createElement('li');
+    const info = document.createElement('div'); info.className = 'selected-file-info';
+    const name = document.createElement('strong'); name.textContent = file.name;
+    const size = document.createElement('span'); size.textContent = `${/^(video\/)|\.(mp4|mov|m4v|webm)$/i.test(file.type + file.name) ? 'Vídeo' : 'Foto'} · ${(file.size / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`;
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'remove-file'; remove.textContent = '×'; remove.disabled = natalSending; remove.setAttribute('aria-label', `Remover ${file.name}`);
+    remove.addEventListener('click', () => { natalFiles.splice(index, 1); natalSelection(); const remaining = list.querySelectorAll('button'); if (remaining.length) remaining[Math.min(index, remaining.length - 1)].focus(); else natalInput.focus(); });
+    info.append(name, size); row.append(info, remove); list.append(row);
+  }
+  natalSend.disabled = !natalFiles.length || natalSending;
+}
 natalInput.addEventListener('change', () => {
-  document.getElementById('selecao').textContent = `${natalInput.files.length} foto(s) selecionada(s).`;
-  natalSend.disabled = !natalInput.files.length || natalSending;
+  // Cancelar o seletor mantém a seleção anterior; os objetos File são enviados intactos.
+  if (!natalInput.files.length) return;
+  natalFiles = Array.from(natalInput.files); natalInput.value = ''; natalSelection();
 });
 document.getElementById('envio').addEventListener('submit', async event => {
   event.preventDefault();
-  if (natalSending || !natalKey || !natalGuest || !natalInput.files.length) return;
+  if (natalSending || !natalKey || !natalGuest || !natalFiles.length) return;
   natalSending = true;
-  natalSend.disabled = true;
+  natalSelection(); natalSend.textContent = 'Enviando seus registros…';
+  document.getElementById('envio').setAttribute('aria-busy', 'true');
   natalInput.disabled = true;
-  const files = Array.from(natalInput.files);
+  const files = natalFiles.slice();
   const failed = [];
   let uploaded = 0;
   for (const [index, file] of files.entries()) {
@@ -47,9 +68,10 @@ document.getElementById('envio').addEventListener('submit', async event => {
   }
   natalStatus.textContent = `${uploaded} arquivo(s) enviado(s). ${failed.length ? 'Não enviados: ' + failed.join(' • ') + ' Selecione apenas esses arquivos para tentar novamente.' : 'Obrigado por compartilhar! ❤️'}`;
   natalInput.value = '';
-  document.getElementById('selecao').textContent = 'Você pode escolher mais fotos e vídeos.';
+  natalFiles = [];
   natalInput.disabled = false;
   natalSending = false;
+  natalSelection(); natalSend.textContent = 'Enviar para o álbum'; document.getElementById('envio').setAttribute('aria-busy', 'false');
   await natalLoad(true);
 });
 async function natalLoad(reset = false) {
