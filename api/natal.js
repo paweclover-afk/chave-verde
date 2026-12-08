@@ -1,7 +1,7 @@
 const { createClient } = require('@supabase/supabase-js');
 const { timingSafeEqual, randomUUID, createHash } = require('crypto');
 const natalEvent = require('../config/natal-event.json');
-const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif' };
+const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'video/x-m4v': 'm4v' };
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -21,10 +21,13 @@ module.exports = async (req, res) => {
       if (created.error && !['409', 'Duplicate'].includes(String(created.error.statusCode)) && !/already exists/i.test(created.error.message)) throw created.error;
     } else if (bucket.data.public) {
       throw new Error('O bucket do álbum precisa ser privado.');
+    } else if (!Object.keys(TYPES).every(type => (bucket.data.allowed_mime_types || []).includes(type))) {
+      const updated = await client.storage.updateBucket('fotos-natal', { public: false, fileSizeLimit: 52428800, allowedMimeTypes: Object.keys(TYPES) });
+      if (updated.error) throw updated.error;
     }
     if (req.method === 'POST') {
       const { type, size } = req.body || {};
-      if (!Object.hasOwn(TYPES, type) || !Number.isSafeInteger(size) || size <= 0 || size > 50 * 1024 * 1024) return res.status(400).json({ error: 'Escolha uma foto JPEG, PNG, WebP ou HEIC de até 50 MB.' });
+      if (!Object.hasOwn(TYPES, type) || !Number.isSafeInteger(size) || size <= 0 || size > 50 * 1024 * 1024) return res.status(400).json({ error: 'Escolha uma foto ou vídeo compatível de até 50 MB. Vídeos: MP4, MOV, M4V ou WebM.' });
       const path = `festa/${Date.now()}-${randomUUID()}.${TYPES[type]}`;
       const { data, error } = await storage.createSignedUploadUrl(path);
       if (error) throw error;
@@ -38,7 +41,7 @@ module.exports = async (req, res) => {
       const path = `festa/${file.name}`;
       const [preview, download] = await Promise.all([storage.createSignedUrl(path, 3600), storage.createSignedUrl(path, 3600, { download: `Natal-${file.name}` })]);
       if (preview.error || download.error) throw preview.error || download.error;
-      return { name: file.name, size: file.metadata?.size || 0, url: preview.data.signedUrl, download: download.data.signedUrl };
+      return { name: file.name, size: file.metadata?.size || 0, kind: /\.(mp4|mov|m4v|webm)$/i.test(file.name) ? 'video' : 'image', url: preview.data.signedUrl, download: download.data.signedUrl };
     }));
     return res.status(200).json({ photos, next: data.length === 30 ? offset + 30 : null });
   } catch (error) {
