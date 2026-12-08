@@ -26,7 +26,7 @@ function natalSelection() {
   const list = document.getElementById('arquivos-selecionados');
   list.replaceChildren(); list.hidden = !natalFiles.length;
   const total = natalFiles.reduce((sum, file) => sum + file.size, 0);
-  document.getElementById('selecao').textContent = natalFiles.length ? `${natalFiles.length} ${natalFiles.length === 1 ? 'arquivo escolhido' : 'arquivos escolhidos'} · ${(total / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB` : 'Escolha os momentos que você quer compartilhar.';
+  document.getElementById('selecao').textContent = natalFiles.length ? `${natalFiles.length} ${natalFiles.length === 1 ? 'arquivo escolhido' : 'arquivos escolhidos'} · ${(total / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB` : 'Selecione suas fotos e vídeos para publicar.';
   document.getElementById('picker-title').textContent = natalFiles.length ? 'Escolher outros arquivos' : 'Adicionar fotos e vídeos';
   document.getElementById('picker-help').textContent = natalFiles.length ? 'Toque para trocar a seleção' : 'Toque aqui para escolher na sua galeria';
   for (const [index, file] of natalFiles.entries()) {
@@ -49,7 +49,7 @@ document.getElementById('envio').addEventListener('submit', async event => {
   event.preventDefault();
   if (natalSending || !natalKey || !natalGuest || !natalFiles.length) return;
   natalSending = true;
-  natalSelection(); natalSend.textContent = 'Enviando seus registros…';
+  natalSelection(); natalSend.textContent = 'Publicando fotos e vídeos…';
   document.getElementById('envio').setAttribute('aria-busy', 'true');
   natalInput.disabled = true;
   const files = natalFiles.slice();
@@ -71,7 +71,7 @@ document.getElementById('envio').addEventListener('submit', async event => {
   natalFiles = [];
   natalInput.disabled = false;
   natalSending = false;
-  natalSelection(); natalSend.textContent = 'Enviar para o álbum'; document.getElementById('envio').setAttribute('aria-busy', 'false');
+  natalSelection(); natalSend.textContent = 'Publicar fotos e vídeos'; document.getElementById('envio').setAttribute('aria-busy', 'false');
   await natalLoad(true);
 });
 async function natalLoad(reset = false) {
@@ -79,7 +79,7 @@ async function natalLoad(reset = false) {
   natalLoading = true;
   document.getElementById('atualizar').disabled = true;
   document.getElementById('mais').disabled = true;
-  natalAlbumStatus.textContent = 'Buscando lembranças…';
+  natalAlbumStatus.textContent = 'Carregando fotos e vídeos…';
   try {
     const data = await natalApi({}, reset ? 0 : natalNext);
     if (reset) { natalGallery.replaceChildren(); natalSeen.clear(); }
@@ -104,7 +104,7 @@ async function natalLoad(reset = false) {
     }
     natalNext = data.next;
     document.getElementById('mais').hidden = data.next === null;
-    natalAlbumStatus.textContent = natalSeen.size ? `${natalSeen.size} registro(s) no álbum.` : 'O álbum está esperando os primeiros registros. Que tal começar?';
+    natalAlbumStatus.textContent = natalSeen.size ? `${natalSeen.size} arquivo(s) para ver e baixar.` : 'Ainda não há publicações. Seja a primeira pessoa a compartilhar uma foto ou vídeo!';
   } catch (error) { natalAlbumStatus.textContent = error.message; }
   finally { natalLoading = false; document.getElementById('atualizar').disabled = false; document.getElementById('mais').disabled = false; }
 }
@@ -148,7 +148,7 @@ async function natalCommentApi(target, options = {}, offset = 0) {
 function natalThread(container, target) {
   const form = document.createElement('form'); form.className = 'comment-form';
   const input = document.createElement('textarea'); input.maxLength = 1000; input.required = true; input.rows = 3;
-  input.placeholder = target === 'mural' ? 'Deixe um recado para a turma…' : 'O que esse momento te lembra?';
+  input.placeholder = target === 'mural' ? 'Deixe um recado para a turma…' : 'Comente esta foto ou vídeo…';
   const label = document.createElement('label'); label.textContent = target === 'mural' ? 'Seu recado' : 'Seu comentário'; label.append(input);
   const submit = document.createElement('button'); submit.type = 'submit'; submit.textContent = 'Publicar';
   const status = document.createElement('p'); status.className = 'comment-status'; status.setAttribute('role', 'status');
@@ -192,6 +192,6 @@ function natalThread(container, target) {
   load(true);
 }
 if (!natalKey) {
-  document.getElementById('identidade-status').textContent = 'Para entrar, escaneie o QR code do seu bilhete.';
+  document.getElementById('identidade-status').textContent = 'Para compartilhar fotos e vídeos, escaneie o QR code do seu bilhete.';
   document.getElementById('identidade-form').hidden = true;
 } else if (natalGuest) { natalShowGuest(); natalLoad(true); }
