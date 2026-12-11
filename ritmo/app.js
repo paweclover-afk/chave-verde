@@ -447,7 +447,7 @@ function daybydayItems(d=key()){
  const weekday=String(new Date(d+'T12:00:00').getDay());
  let added=false;
  for(const routine of routines){
-  if(d<routine.from||state.daybyday[d].skippedRoutines?.includes(routine.id)||!(routine.repeat==='daily'||routine.repeat===weekday)||state.daybyday[d].items.some(item=>item.id===routine.id))continue;
+  if(d<routine.from||state.daybyday[d].skippedRoutines?.includes(routine.id)||!(routine.repeat==='daily'||routine.repeat===weekday||(Array.isArray(routine.repeat)&&routine.repeat.includes(weekday)))||state.daybyday[d].items.some(item=>item.id===routine.id))continue;
   if(state.daybyday[d].items.length>=100)break;
   const {from,repeat,...item}=routine;state.daybyday[d].items.push({...item,done:false});added=true;
  }
@@ -493,12 +493,20 @@ function editDaybyday(item){
  category.setAttribute('aria-label','Categoria');
  for(const [value,title] of Object.entries(daybydayCategories)){const option=el('option',title);option.value=value;category.append(option);}
  category.value=item?.category||'rest';label.append(category);form.append(label);
- const repeatLabel=el('label','Repetir'),repeat=el('select');repeat.setAttribute('aria-label','Repetir');
- for(const [value,title] of [['once','Somente nesta data'],['daily','Todos os dias'],['1','Toda segunda-feira'],['2','Toda terça-feira'],['3','Toda quarta-feira'],['4','Toda quinta-feira'],['5','Toda sexta-feira'],['6','Todo sábado'],['0','Todo domingo']]){
-  const option=el('option',title);option.value=value;repeat.append(option);
+ const repeatGroup=el('fieldset',undefined,'routine-days'),legend=el('legend','Quando repetir?');
+ repeatGroup.append(legend);
+ const repeatChecks=[];
+ for(const [value,title] of [['once','Somente nesta data'],['daily','Todos os dias'],['1','Segunda'],['2','Terça'],['3','Quarta'],['4','Quinta'],['5','Sexta'],['6','Sábado'],['0','Domingo']]){
+  const option=el('label'),check=el('input');check.type='checkbox';check.value=value;check.checked=value==='once';
+  check.onchange=()=>{
+   if(check.checked){
+    for(const other of repeatChecks)if(other!==check&&(value==='once'||value==='daily'||other.value==='once'||other.value==='daily'))other.checked=false;
+   }
+   if(!repeatChecks.some(x=>x.checked))repeatChecks[0].checked=true;
+  };
+  repeatChecks.push(check);option.append(check,el('span',title));repeatGroup.append(option);
  }
- repeatLabel.append(repeat);
- if(!item)form.append(repeatLabel);
+ if(!item)form.append(repeatGroup);
  form.append(el('p',item?'A edição vale para '+dateLabel(d)+'.':'A rotina começa a partir de '+dateLabel(d)+'. Cada dia terá suas próprias marcações.','smallnote'));
  const actions=el('div',undefined,'actions'),cancel=el('button','Cancelar','secondary'),save=el('button','Salvar atividade','primary'),error=el('p',undefined,'smallnote');
  error.setAttribute('role','status');cancel.type='button';cancel.onclick=()=>dialog.close();save.type='submit';
@@ -510,15 +518,16 @@ function editDaybyday(item){
   const items=daybydayItems(d);
   if(!item&&items.length>=100){error.textContent='Limite de 100 atividades nesta data.';return;}
   const record={id:item?.id||crypto.randomUUID(),name:name.value.trim(),time:time.value,details:details.value.trim(),category:category.value,done:item?.done||false};
-  if(!item&&repeat.value!=='once'){
+  const chosen=repeatChecks.filter(x=>x.checked).map(x=>x.value),repeatValue=chosen.includes('once')?'once':chosen.includes('daily')?'daily':chosen;
+  if(!item&&repeatValue!=='once'){
    const configuration=state.daybyday['2000-01-02']||{items:[],routines:[]};
    if((configuration.routines||[]).length>=50){error.textContent='Limite de 50 rotinas atingido.';return;}
    configuration.routines??=[];
-   configuration.routines.push({...record,from:d,repeat:repeat.value});
+   configuration.routines.push({...record,from:d,repeat:repeatValue});
    state.daybyday['2000-01-02']=configuration;
    daybydayItems(d);
   }else state.daybyday[d].items=item?items.map(x=>x.id===item.id?record:x):[...items,record];
-  persist();dialog.close();switchView('daybyday');toast(repeat.value==='once'?'Atividade salva.':'Rotina salva e sincronizando.');
+  persist();dialog.close();switchView('daybyday');toast(item||repeatValue==='once'?'Atividade salva.':'Rotina salva e sincronizando.');
  };
  name.oninput=()=>name.setCustomValidity('');dialog.showModal();
 }

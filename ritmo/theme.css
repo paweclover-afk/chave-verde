@@ -170,3 +170,10 @@ html[data-theme=light] input:-webkit-autofill,html[data-theme=light] textarea:-w
  .completion-celebration p{font-size:16px;line-height:1.45;padding:12px;margin:12px 0 16px}
  .completion-celebration button{width:100%;min-height:44px;font-size:15px;padding:10px}
 }
+
+/* Compact weekday selection for recurring activities. */
+.db-editor .routine-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;border:1px solid var(--border,#444);border-radius:14px;min-width:0}
+.db-editor .routine-days legend{padding:0 6px;font-weight:700}
+.db-editor .routine-days label{display:flex;align-items:center;gap:9px;margin:0;padding:8px;font-size:14px;cursor:pointer}
+.db-editor .routine-days label:first-of-type{grid-column:1/-1}
+.db-editor .routine-days input{width:22px;height:22px;min-height:22px;margin:0;flex:0 0 22px;accent-color:var(--accent,#f5acd3)}
