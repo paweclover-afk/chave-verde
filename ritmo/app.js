@@ -503,10 +503,15 @@ function editDaybyday(item){
     for(const other of repeatChecks)if(other!==check&&(value==='once'||value==='daily'||other.value==='once'||other.value==='daily'))other.checked=false;
    }
    if(!repeatChecks.some(x=>x.checked))repeatChecks[0].checked=true;
+   updateActivityDate();
   };
   repeatChecks.push(check);option.append(check,el('span',title));repeatGroup.append(option);
  }
  if(!item)form.append(repeatGroup);
+ const activityDate=field('Data da atividade','date',d),activityDateLabel=activityDate.parentElement;
+ activityDate.min='2001-01-01';activityDate.max='2099-12-31';
+ function updateActivityDate(){const show=!item&&repeatChecks[0].checked;activityDateLabel.hidden=!show;activityDate.disabled=!show;activityDate.required=show;}
+ updateActivityDate();
  form.append(el('p',item?'A edição vale para '+dateLabel(d)+'.':'A rotina começa a partir de '+dateLabel(d)+'. Cada dia terá suas próprias marcações.','smallnote'));
  const actions=el('div',undefined,'actions'),cancel=el('button','Cancelar','secondary'),save=el('button','Salvar atividade','primary'),error=el('p',undefined,'smallnote');
  error.setAttribute('role','status');cancel.type='button';cancel.onclick=()=>dialog.close();save.type='submit';
@@ -515,10 +520,12 @@ function editDaybyday(item){
   event.preventDefault();error.textContent='';
   if(window.RitmoCloud.blocked()){error.textContent='Atualize os registros antes de cadastrar a atividade.';return;}
   if(!name.value.trim()){name.setCustomValidity('Informe o nome da atividade.');name.reportValidity();return;}
-  const items=daybydayItems(d);
+  const chosen=repeatChecks.filter(x=>x.checked).map(x=>x.value),repeatValue=chosen.includes('once')?'once':chosen.includes('daily')?'daily':chosen;
+  const targetDate=!item&&repeatValue==='once'?activityDate.value:d;
+  if(!/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(targetDate)||targetDate<'2001-01-01'||targetDate>'2099-12-31'){error.textContent='Selecione uma data válida.';return;}
+  const items=daybydayItems(targetDate);
   if(!item&&items.length>=100){error.textContent='Limite de 100 atividades nesta data.';return;}
   const record={id:item?.id||crypto.randomUUID(),name:name.value.trim(),time:time.value,details:details.value.trim(),category:category.value,done:item?.done||false};
-  const chosen=repeatChecks.filter(x=>x.checked).map(x=>x.value),repeatValue=chosen.includes('once')?'once':chosen.includes('daily')?'daily':chosen;
   if(!item&&repeatValue!=='once'){
    const configuration=state.daybyday['2000-01-02']||{items:[],routines:[]};
    if((configuration.routines||[]).length>=50){error.textContent='Limite de 50 rotinas atingido.';return;}
@@ -526,8 +533,8 @@ function editDaybyday(item){
    configuration.routines.push({...record,from:d,repeat:repeatValue});
    state.daybyday['2000-01-02']=configuration;
    daybydayItems(d);
-  }else state.daybyday[d].items=item?items.map(x=>x.id===item.id?record:x):[...items,record];
-  persist();dialog.close();switchView('daybyday');toast(item||repeatValue==='once'?'Atividade salva.':'Rotina salva e sincronizando.');
+  }else state.daybyday[targetDate].items=item?items.map(x=>x.id===item.id?record:x):[...items,record];
+  persist();dialog.close();selected=new Date(targetDate+'T12:00:00');switchView('daybyday');toast(item||repeatValue==='once'?'Atividade salva em '+dateLabel(targetDate)+'.':'Rotina salva e sincronizando.');
  };
  name.oninput=()=>name.setCustomValidity('');dialog.showModal();
 }
