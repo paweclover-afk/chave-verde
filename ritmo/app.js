@@ -113,7 +113,7 @@ function celebrateCompletion(items){
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const confetti=el('div',undefined,'completion-confetti');
  confetti.setAttribute('aria-hidden','true');
- const colors=['#f472b6','#fbcfe8','#fbbf24','#a78bfa','#60a5fa'];
+ const colors=[getComputedStyle(document.documentElement).getPropertyValue('--green').trim(),'#fbbf24','#34d399','#60a5fa'];
  for(let i=0;i<40;i++){
   const piece=el('i');
   piece.style.setProperty('--confetti-x',Math.random()*100+'%');
@@ -614,3 +614,11 @@ window.addEventListener('ritmo-theme-change',event=>{
  state.profileSettings={theme:event.detail.theme};persist();if(view==='profile')renderProfile();
 });
 
+
+window.showRitmoThemeChoice=()=>{
+ if(!window.RitmoTheme.needsChoice()||document.querySelector('.theme-welcome'))return;
+ const dialog=el('dialog',undefined,'theme-welcome'),title=el('h2','Qual é o seu Ritmo?'),text=el('p','Escolha um tema. Ele ficará salvo na sua conta para os próximos acessos. Você pode mudar depois em Mais → Temas.','smallnote'),choices=el('div',undefined,'profile-themes');
+ dialog.setAttribute('aria-label','Escolha seu tema');
+ for(const theme of window.RitmoTheme.themes){const button=el('button',theme.name,'secondary');button.type='button';button.onclick=()=>{window.RitmoTheme.set(theme.id);dialog.close();};choices.append(button);}
+ dialog.append(title,text,choices);dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
+};

@@ -1,13 +1,17 @@
 (function(){
  'use strict';
- const root=document.documentElement;let accountKey='ritmo-black-pink-v1';
+ const root=document.documentElement;let accountKey=null,choiceNeeded=false;
  const themes=[{id:'dark',name:'Preto e rosa',description:'Fundo preto com destaques em rosa.'},{id:'light',name:'Claro',description:'Fundo claro com detalhes em verde.'},{id:'carbon',name:'Preto Carbon',description:'Preto profundo com textura discreta de carbono.'},{id:'ocean',name:'Oceano',description:'Azul profundo com detalhes em azul-céu.'},{id:'forest',name:'Floresta',description:'Verde escuro com detalhes em menta.'}];
  const valid=theme=>themes.some(t=>t.id===theme);
  function read(key){try{return localStorage.getItem(key);}catch{return null;}}
- root.dataset.theme=read(accountKey)==='light'?'light':'dark';root.dataset.palette='dark';
+ // The public login never inherits a previous user's palette.
+ root.dataset.theme='dark';root.dataset.palette='carbon';root.dataset.auth='guest';
  function updateTheme(){const dark=root.dataset.theme==='dark',button=document.getElementById('theme-toggle');if(button){button.textContent='Tema: '+(dark?'Preto e rosa':'Claro');button.setAttribute('aria-pressed',String(dark));button.setAttribute('aria-label',dark?'Ativar tema claro':'Ativar tema escuro');}document.querySelector('meta[name="theme-color"]')?.setAttribute('content',({carbon:'#050607',ocean:'#07131f',forest:'#081610'})[root.dataset.palette]||(dark?'#050505':'#f5f6f2'));}
- function set(theme,notify=true){if(!valid(theme))return;root.dataset.theme=theme==='light'?'light':'dark';root.dataset.palette=theme;try{localStorage.setItem(accountKey,theme);}catch{}updateTheme();if(notify)window.dispatchEvent(new CustomEvent('ritmo-theme-change',{detail:{theme}}));}
- window.RitmoTheme={themes,get:()=>root.dataset.palette==='dark'&&root.dataset.theme==='light'?'light':root.dataset.palette,set,bindAccount(id,online){accountKey='ritmo-theme-'+id;set(valid(online)?online:(read(accountKey)||'dark'),false);}};
+ function set(theme,notify=true,store=true){if(!valid(theme))return;root.dataset.theme=theme==='light'?'light':'dark';root.dataset.palette=theme;if(accountKey&&store){try{localStorage.setItem(accountKey,theme);}catch{}choiceNeeded=false;}updateTheme();if(notify&&accountKey)window.dispatchEvent(new CustomEvent('ritmo-theme-change',{detail:{theme}}));}
+ window.RitmoTheme={themes,get:()=>root.dataset.palette,set,needsChoice:()=>choiceNeeded,guest(){accountKey=null;choiceNeeded=false;root.dataset.auth='guest';set('carbon',false);},bindAccount(id,online){
+  accountKey='ritmo-theme-'+id;const local=read(accountKey),saved=valid(online)?online:valid(local)?local:null;
+  root.dataset.auth='signed-in';set(saved||'carbon',false,!!saved);choiceNeeded=!saved;
+ }};
  updateTheme();let promptEvent=null;
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;const native=document.getElementById('install-native');if(native)native.hidden=false;});
  window.addEventListener('appinstalled',()=>{promptEvent=null;document.getElementById('install-app').hidden=true;document.getElementById('install-help').close();});

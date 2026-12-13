@@ -5,7 +5,7 @@ body[data-screen=overview] main{display:flex;flex-direction:column;gap:18px}
 body[data-screen=overview] main>header,body[data-screen=overview] .heading,body[data-screen=overview] .foot,body[data-screen=overview] .mobilebackup{display:none}
 body[data-screen=overview] .home-top{display:flex;align-items:center;justify-content:space-between;order:0}
 body[data-screen=overview] .home-brand{font-size:27px;font-weight:850;letter-spacing:-1px}
-body[data-screen=overview] .home-brand span{display:inline-flex;align-items:center;justify-content:center;background:#20c76c;color:#05180c;width:28px;height:28px;border-radius:8px;font-size:23px}
+body[data-screen=overview] .home-brand span{display:inline-flex;align-items:center;justify-content:center;background:var(--green);color:var(--accent-ink);width:28px;height:28px;border-radius:8px;font-size:23px}
 body[data-screen=overview] #home-online{padding:7px 12px;background:var(--home-surface);border:1px solid var(--line);border-radius:30px;color:var(--muted);font-size:12px}
 body[data-screen=overview] #home-online:before{content:'';display:inline-block;margin-right:7px;background:#20c76c;border-radius:50%;width:7px;height:7px}
 body[data-screen=overview] .cloudbar{order:1;margin:0;padding:8px 10px;border-radius:12px;gap:6px;flex-wrap:wrap}

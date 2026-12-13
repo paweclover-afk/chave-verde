@@ -1,5 +1,5 @@
 .finance-tabs,.finance-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
-.finance-tabs button.active{border-color:#ed9cc8;color:var(--green)}
+.finance-tabs button.active{border-color:var(--green);color:var(--green)}
 .finance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .finance-card{margin-bottom:18px}
 .finance-form{display:grid;gap:12px;margin-top:15px}
