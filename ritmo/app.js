@@ -589,24 +589,31 @@ function renderHomeLayout(){
   summary.setAttribute('aria-label','Opções da atividade');
   menu.append(summary,...Array.from(tools.children));tools.replaceChildren(menu);
  }
- const cloud=$('cloudstatus');
- $('home-online').textContent=cloud.dataset.kind==='saved'?'Salvo online':cloud.dataset.kind==='error'?'Verificar sincronização':'Salvando…';
+ updateHomeSync();
 }
 
 $('home-today').onclick=()=>changeDate(new Date());
-new MutationObserver(()=>{if(view==='overview'){$('home-online').textContent=$('cloudstatus').dataset.kind==='saved'?'Salvo online':$('cloudstatus').dataset.kind==='error'?'Verificar sincronização':'Salvando…';}}).observe($('cloudstatus'),{attributes:true,childList:true,subtree:true});
+function updateHomeSync(){
+ const cloud=$('cloudstatus'),details=cloud.closest('.cloudbar'),button=$('home-online');
+ button.textContent=cloud.dataset.kind==='saved'?'Salvo online':cloud.dataset.kind==='error'?'Verificar sincronização':'Salvando…';button.dataset.kind=cloud.dataset.kind;
+ const expanded=details.dataset.attention==='true'||details.dataset.expanded==='true';button.setAttribute('aria-expanded',String(expanded));button.setAttribute('aria-label',button.textContent+'. '+(expanded?'Ocultar detalhes de sincronização':'Ver detalhes de sincronização'));
+}
+$('home-online').onclick=()=>{const details=$('cloudstatus').closest('.cloudbar');details.dataset.expanded=String(details.dataset.expanded!=='true');updateHomeSync();};
+new MutationObserver(()=>{if(view==='overview')updateHomeSync();}).observe($('cloudstatus'),{attributes:true,childList:true,subtree:true});
 
 window.PlanImportBridge={before:async()=>{if(dirty||drafts.size)throw Error("Salve suas séries antes de atualizar o plano.");await window.RitmoCloud.flush();}};
 
+function themeOption(theme,choose){
+ const button=el('button',undefined,'profile-theme'),preview=el('span',undefined,'profile-preview preview-'+theme.id),mini=el('span',undefined,'preview-panel'),copy=el('span',undefined,'profile-theme-copy'),check=el('span',window.RitmoTheme.get()===theme.id?'✓':'','theme-selected');
+ mini.append(el('span',undefined,'preview-line'),el('span',undefined,'preview-action'));preview.append(mini);preview.setAttribute('aria-hidden','true');check.setAttribute('aria-hidden','true');
+ copy.append(el('strong',theme.name),el('span',theme.description,'smallnote'));button.type='button';button.setAttribute('aria-pressed',String(window.RitmoTheme.get()===theme.id));button.append(preview,copy,check);button.onclick=choose;return button;
+}
 function renderProfile(){
  const content=$('profile-content');content.replaceChildren();
  const account=el('section',undefined,'card profile-account');account.append(el('span',profile.name.slice(0,2).toUpperCase(),'avatar'),el('h2',profile.fullName||profile.name),el('p',window.RitmoAccount.email,'smallnote'));
  const appearance=el('section',undefined,'card');appearance.append(el('h3','Escolha seu tema'),el('p','Toque em um tema para aplicar. A preferência fica salva na sua conta e acompanha seus próximos acessos.','smallnote'));
  const choices=el('div',undefined,'profile-themes');
- for(const theme of window.RitmoTheme.themes){
-  const button=el('button',undefined,'profile-theme'),preview=el('span',undefined,'profile-preview preview-'+theme.id),mini=el('span',undefined,'preview-panel');mini.append(el('span',undefined,'preview-line'),el('span',undefined,'preview-action'));preview.append(mini);
-  button.type='button';button.setAttribute('aria-pressed',window.RitmoTheme.get()===theme.id?'true':'false');button.append(preview,el('strong',theme.name),el('span',theme.description,'smallnote'));button.onclick=()=>window.RitmoTheme.set(theme.id);choices.append(button);
- }
+ for(const theme of window.RitmoTheme.themes)choices.append(themeOption(theme,()=>window.RitmoTheme.set(theme.id)));
  appearance.append(choices);content.append(account,appearance);
  const exit=el('button','Trocar de conta / Sair','secondary');exit.onclick=()=>document.getElementById('logout').click();content.append(exit);
 }
@@ -619,6 +626,6 @@ window.showRitmoThemeChoice=()=>{
  if(!window.RitmoTheme.needsChoice()||document.querySelector('.theme-welcome'))return;
  const dialog=el('dialog',undefined,'theme-welcome'),title=el('h2','Qual é o seu Ritmo?'),text=el('p','Escolha um tema. Ele ficará salvo na sua conta para os próximos acessos. Você pode mudar depois em Mais → Temas.','smallnote'),choices=el('div',undefined,'profile-themes');
  dialog.setAttribute('aria-label','Escolha seu tema');
- for(const theme of window.RitmoTheme.themes){const button=el('button',theme.name,'secondary');button.type='button';button.onclick=()=>{window.RitmoTheme.set(theme.id);dialog.close();};choices.append(button);}
+ for(const theme of window.RitmoTheme.themes)choices.append(themeOption(theme,()=>{window.RitmoTheme.set(theme.id);dialog.close();}));
  dialog.append(title,text,choices);dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
 };

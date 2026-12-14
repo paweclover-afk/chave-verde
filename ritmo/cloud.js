@@ -4,7 +4,7 @@
  const revisions={},synced={},pending={},extras={};let busy=false,blocked=false,cacheKey='',owner='',timer,lastBackup=null;
  function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v;}
  const fingerprint=v=>JSON.stringify(canonical(v));
- function badge(text,kind=''){status.textContent=text;status.dataset.kind=kind;document.getElementById('retrycloud').textContent=blocked?'Atualizar registros':'Sincronizar';}
+ function badge(text,kind=''){status.textContent=text;status.dataset.kind=kind;const details=status.closest?.('.cloudbar');if(details){details.dataset.kind=kind;details.dataset.attention=String(kind==='error'||/Sem confirmação|Não foi possível|Sessão encerrada|conflito/i.test(text));}document.getElementById('retrycloud').textContent=blocked?'Atualizar registros':'Sincronizar';}
  const countdownStart=Date.UTC(2026,10,5),countdownEnd=Date.UTC(2027,2,20);
  const dayMs=86400000,countdownTotal=(countdownEnd-countdownStart)/dayMs;
  const countdownCalendar=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -121,7 +121,7 @@
     window.RitmoAccount={id:owner,email:data.user.email};window.RitmoTheme?.bindAccount(owner,state.profileSettings?.theme);
     window.RitmoCloud={initialState:state,queueState,flush,recoverConflict,pending:()=>Object.keys(pending).length,blocked:()=>blocked,audit:day=>api('audit&day='+encodeURIComponent(day))};
     document.getElementById('accountname').textContent=data.user.email;document.getElementById('menu-account').textContent='Conta atual: '+data.user.email;login.hidden=true;shell.hidden=true;document.getElementById('app-loading').hidden=false;
-    await new Promise((resolve,reject)=>{const app=document.createElement('script');app.src='app.js?v=neutral-themes-1';app.onload=resolve;app.onerror=()=>reject(Error('Não foi possível abrir o app. Recarregue a página.'));document.body.append(app);});document.getElementById('app-loading').hidden=true;login.hidden=true;shell.hidden=false;window.scrollTo({top:0,left:0,behavior:'instant'});
+    await new Promise((resolve,reject)=>{const app=document.createElement('script');app.src='app.js?v=design-polish-1';app.onload=resolve;app.onerror=()=>reject(Error('Não foi possível abrir o app. Recarregue a página.'));document.body.append(app);});document.getElementById('app-loading').hidden=true;login.hidden=true;shell.hidden=false;window.scrollTo({top:0,left:0,behavior:'instant'});
     const daybyday=document.getElementById('daybyday');
     if(window.RitmoProfile.countdown!==false)daybyday.prepend(countdown);
     if(greeting){const dialog=document.createElement('dialog'),title=document.createElement('h2'),text=document.createElement('p'),close=document.createElement('button');dialog.className='personal-message';title.textContent=greeting.presentationKey?'WELCOME TO RITMO':'Uma mensagem para você ❤️';text.textContent=greeting.presentationKey?'É bom te ver de volta, '+window.RitmoProfile.name+'!':greeting.text;text.hidden=!text.textContent;text.style.whiteSpace='pre-wrap';text.style.lineHeight='1.9';close.className='primary';close.textContent=greeting.presentationKey?'Já li a mensagem':greeting.requiresAck?'Já li a mensagem':'Li sua mensagem ❤️';close.type='button';if(greeting.requiresAck){

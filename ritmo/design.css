@@ -1,0 +1,56 @@
+/* Shared visual hierarchy: palette changes color, never controls or spacing. */
+@media screen{
+ [data-palette] .card,[data-palette] dialog,[data-palette] .cloudbar,[data-palette] #homehero,[data-palette] #homechecklist .db-item,[data-palette] .profile-theme{background:var(--panel);box-shadow:none;border-color:var(--line)}
+ [data-palette] button.primary,[data-palette] #starttraining,[data-palette] .pf-primary{background:var(--green)!important;color:var(--accent-ink)!important;border:1px solid var(--green)!important;box-shadow:none;text-shadow:none;font-weight:700;min-height:48px}
+ [data-palette] .secondary{background:var(--control);border:1px solid var(--line);color:var(--ink);box-shadow:none}
+ [data-palette] button.primary:disabled,[data-palette] .pf-primary:disabled{background:var(--panel-soft)!important;color:var(--muted)!important;border-color:var(--line)!important;cursor:not-allowed}
+ [data-palette] .card{border-radius:16px}
+ [data-palette] .smallnote,[data-palette] .chartcaption{font-size:14px;line-height:1.6}
+ [data-palette] .sessionnav p,[data-palette] .entryhelp,[data-palette] .pf-note,[data-palette] .pf-plan-note{font-size:14px;line-height:1.6}
+ [data-palette] :focus-visible{outline:3px solid var(--green);outline-offset:3px}
+ [data-palette] .profile-themes{grid-template-columns:1fr;gap:8px;margin-top:16px}
+ [data-palette] .profile-theme{display:grid;grid-template-columns:58px minmax(0,1fr) 24px;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;min-height:82px}
+ [data-palette] .profile-theme[aria-pressed=true]{border:2px solid var(--green);padding:11px;background:var(--selected);box-shadow:none}
+ [data-palette] .profile-preview{height:48px;padding:7px;border-radius:8px}
+ [data-palette] .preview-panel{gap:5px;padding:5px;border-radius:5px}
+ [data-palette] .preview-line{height:3px}
+ [data-palette] .preview-action{height:10px;border-radius:3px}
+ [data-palette] .profile-theme-copy{display:grid;gap:4px;min-width:0}
+ [data-palette] .profile-theme strong{font-size:15px;line-height:1.3}
+ [data-palette] .profile-theme .smallnote{font-size:12px;line-height:1.4;margin:0;color:var(--muted)}
+ [data-palette] .theme-selected{color:var(--green);font-size:20px;font-weight:800;text-align:center}
+ [data-palette] .profile-account{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:12px;row-gap:5px;align-items:center;padding:18px}
+ [data-palette] .profile-account .avatar{grid-row:span 2;width:44px;height:44px}
+ [data-palette] .profile-account h2{margin:0;font-size:19px;line-height:1.3}
+ [data-palette] .profile-account p{grid-column:2;margin:0;font-size:12px;line-height:1.5}
+ [data-palette=carbon] #loginform{background:var(--carbon-surface);box-shadow:none}
+ [data-palette=carbon] .pf-category,[data-palette=carbon] .pf-future,[data-palette=carbon] .pf-reserve{background:var(--panel);box-shadow:none}
+ [data-palette] .theme-welcome{padding:22px}
+ body[data-screen=overview] .cloudbar:not([data-attention=true]):not([data-expanded=true]){display:none}
+ body[data-screen=overview] #home-online{font-family:inherit;min-height:36px;cursor:pointer;white-space:nowrap;font-size:12px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;line-height:1.4}
+ body[data-screen=overview] #home-online::before{background:#d6a64d;flex-shrink:0}
+ body[data-screen=overview] #home-online[data-kind=saved]::before{background:#36bf84}
+ body[data-screen=overview] #home-online[data-kind=error]::before{background:#ef7979}
+ body[data-screen=overview] .cloudbar[data-attention=true]{border-color:#d6a64d}
+ body[data-screen=overview] .cloudbar button{min-height:44px;font-size:12px}
+ body[data-screen=overview] main{gap:16px}
+ body[data-screen=overview] #homehero{padding:20px;gap:16px}
+ body[data-screen=overview] #homehero h2{font-size:23px;margin:9px 0}
+ body[data-screen=overview] #homehero p{font-size:14px;line-height:1.55}
+ body[data-screen=overview] #homehero>div>small{font-size:11px;letter-spacing:.5px}
+ body[data-screen=overview] .stats>.card{background:var(--panel);box-shadow:none;border-color:var(--line)}
+ body[data-screen=overview] #homechecklist .db-body small,body[data-screen=daybyday] #daybyday .db-body small{font-size:14px;line-height:1.5}
+ body[data-screen=overview] #homechecklist .db-body .db-time,body[data-screen=daybyday] #daybyday .db-body .db-time{font-size:12px;line-height:1.4}
+ body[data-screen=overview] #homechecklist .db-body strong,body[data-screen=daybyday] #daybyday .db-body strong{font-size:16px;line-height:1.4}
+ body[data-screen=overview] #homechecklist .db-item,body[data-screen=daybyday] #daybyday .db-item{padding:16px 52px 16px 16px;border-radius:14px;min-height:0;border-color:var(--line);box-shadow:none}
+ body[data-screen=overview] #homechecklist .db-item::before,body[data-screen=daybyday] #daybyday .db-item::before{width:3px;top:17px;bottom:17px}
+ [data-palette] .mobile-nav{background:var(--panel);box-shadow:none}
+ [data-palette] .mobile-nav button{min-height:48px}
+ @media(max-width:600px){
+  body[data-screen=overview] main{padding-left:16px;padding-right:16px}
+  body[data-screen=overview] .stats>.card{padding:14px}
+  body[data-screen=overview] .stats .label{font-size:11px}
+  [data-palette] .pf-metric strong{font-size:23px}
+ }
+ @media(prefers-reduced-motion:reduce){[data-palette] *{scroll-behavior:auto!important}}
+}

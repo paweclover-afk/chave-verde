@@ -10,7 +10,7 @@
 #install-help .title{gap:12px;align-items:flex-start}#install-close{min-width:44px;min-height:44px}
 #install-native .primary{width:100%;min-height:48px}
 #install-status{font-size:14px;line-height:1.7}
-:root[data-theme=dark]{color-scheme:dark;--bg:#050505;--ink:#f2f2f2;--muted:#c4bbc1;--green:#f9a8d4;--lime:#fbcfe8;--line:#303030;--panel:#111111;--panel-soft:#1a1a1a;--control:#0b0b0b;--selected:#382030}
+:root[data-theme=dark]{color-scheme:dark;--bg:#050505;--ink:#f2f2f2;--muted:#c4bbc1;--green:#f2a5cc;--lime:#f8d0e4;--line:#303030;--panel:#111111;--panel-soft:#1a1a1a;--control:#0b0b0b;--selected:#382030}
 [data-theme=dark] body{background:var(--bg);color:var(--ink)}
 [data-theme=dark] .card,[data-theme=dark] #app-shell>aside,[data-theme=dark] dialog{background:var(--panel);border-color:var(--line);color:var(--ink)}
 [data-theme=dark] .secondary,[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] textarea,[data-theme=dark] .day,[data-theme=dark] .waterbuttons button{background:var(--control);color:var(--ink);border-color:var(--line)}
