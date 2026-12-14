@@ -4,7 +4,7 @@ const profile=window.RitmoProfile;
 const spanishEnabled=window.RitmoAccount.email.toLowerCase()==='adilsonmbatista12@icloud.com';
 document.querySelectorAll('[data-go="spanish"],[data-view="spanish"]').forEach(button=>button.hidden=!spanishEnabled);
 document.querySelector('aside .sub').textContent=profile.name.toUpperCase()+' · SUA ROTINA';
-document.querySelector('aside [data-view=daybyday]').textContent='☑ DayByDay';
+
 document.querySelector('header b').textContent='Plano de '+profile.name;
 document.querySelector('.avatar').textContent=profile.name.slice(0,2).toUpperCase();
 const fmt=n=>n===null?'—':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
@@ -132,7 +132,7 @@ function render(){
 
  document.querySelectorAll('.view').forEach(n=>n.hidden=n.id!==view);
  document.querySelectorAll('nav button[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-current',b.dataset.view===view?'page':'false');});
- $('moremenu-toggle').classList.toggle('active',['mobility','history','diary','finance','profile','spanish'].includes(view));$('datepick').value=key();$('dateLabel').textContent=selected.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const moreActive=['mobility','history','diary','finance','profile','spanish'].includes(view);$('moremenu-toggle').classList.toggle('active',moreActive);$('moremenu-toggle').setAttribute('aria-current',moreActive?'page':'false');$('datepick').value=key();$('dateLabel').textContent=selected.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 
  if(view==='spanish'){window.RitmoSpanish.mount($('spanish-content'),state.learning,persist);return;}
  if(view==='profile'){renderProfile();return;}
@@ -428,7 +428,8 @@ function renderDiary(){
 $('daynoteform').onsubmit=e=>{e.preventDefault();state.notes[key()]=$('daynote').value.trim();persist();toast('Anotação registrada. Confira a confirmação de salvamento online.');renderDiary();};
 $('auditload').onclick=async()=>{const date=key();$('auditlist').textContent='Consultando…';try{const data=await window.RitmoCloud.audit(date);if(date!==key())return;$('auditlist').replaceChildren();if(!data.changes.length)$('auditlist').append(el('p','Nenhuma alteração online para este dia.','smallnote'));for(const change of data.changes){const p=el('p','Versão '+change.revision+' · '+new Date(change.created_at).toLocaleString('pt-BR'),'smallnote');const detail=el('details');detail.append(el('summary','Ver esta versão'),el('pre',JSON.stringify(change.payload,null,2),'mealtext'));$('auditlist').append(p,detail);}}catch(e){$('auditlist').textContent=e.message;}};
 
-$('moremenu-toggle').onclick=()=>$('moremenu').showModal();$('closemore').onclick=()=>$('moremenu').close();
+$('moremenu-toggle').onclick=()=>{$('moremenu-toggle').setAttribute('aria-expanded','true');$('moremenu').showModal();};$('closemore').onclick=()=>$('moremenu').close();
+$('moremenu').addEventListener('close',()=>{$('moremenu-toggle').setAttribute('aria-expanded','false');$('moremenu-toggle').focus({preventScroll:true});});
 function daybydayItems(d=key()){
  state.daybyday[d]??={};
  if(!state.daybyday[d].items){

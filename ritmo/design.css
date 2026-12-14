@@ -54,3 +54,38 @@
  }
  @media(prefers-reduced-motion:reduce){[data-palette] *{scroll-behavior:auto!important}}
 }
+
+/* Friendly, labeled navigation with safe touch areas. */
+@media screen{
+ .nav-emoji,.menu-emoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui; font-style:normal;font-weight:400}
+ .moremenu{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);padding:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;border-radius:22px;scroll-padding-top:100px}
+ .moremenu .moremenu-header{display:flex;position:sticky;top:0;z-index:2;align-items:center;justify-content:space-between;gap:14px;padding:18px;margin:0;background:var(--panel);border-bottom:1px solid var(--line);border-radius:20px 20px 0 0}
+ .moremenu-header h3{margin:0;font-size:20px;line-height:1.35}
+ .moremenu-header .smallnote{margin:4px 0 0;font-size:13px}
+ .moremenu #closemore{width:44px;height:44px;min-width:44px;padding:0;flex-shrink:0}
+ .more-group{padding:10px 12px 14px}
+ .more-group+.more-group{border-top:1px solid var(--line)}
+ .more-group h4{margin:8px 7px 10px;font-size:12px;line-height:1.5;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+ .moremenu .menu-link{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:14px;background:var(--control);color:var(--ink);font-size:15px;text-align:left;text-decoration:none;box-sizing:border-box;cursor:pointer;line-height:1.4}
+ .moremenu .menu-link[hidden]{display:none}
+ .menu-emoji{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;font-size:23px;border-radius:11px;background:var(--panel-soft)}
+ .menu-copy{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+ .menu-chevron{font-size:23px;color:var(--muted);flex-shrink:0}
+ .moremenu #menu-account{font-size:12px;padding:0 8px;margin:12px 0;overflow-wrap:anywhere;line-height:1.5}
+ .moremenu .importlabel{margin-bottom:4px}
+ html:has(dialog[open]){overflow:hidden}
+ @media(max-width:900px),(max-width:1100px) and (pointer:coarse){
+  :root{--mobile-nav-height:80px}
+  .mobile-nav{padding:7px max(6px,env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));gap:4px}
+  [data-palette] .mobile-nav button{min-height:62px;padding:6px 2px;gap:3px;position:relative;touch-action:manipulation}
+  .mobile-nav button>.nav-emoji{height:28px;line-height:28px;font-size:25px}
+  .mobile-nav button>small{font-size:11px;line-height:1.4;font-weight:600;white-space:nowrap}
+  .mobile-nav button.active>small{font-weight:800}
+  .mobile-nav button.active::after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--green)}
+  body[data-screen=overview] main{padding-bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px) + 24px)}
+  .moremenu{margin:auto auto calc(8px + env(safe-area-inset-bottom,0px));width:calc(100vw - 16px);max-width:460px}
+  .more-group:last-child{padding-bottom:max(18px,env(safe-area-inset-bottom,0px))}
+ }
+ @media(max-width:360px){.moremenu-header h3{font-size:18px}.mobile-nav button>small{font-size:10px}.moremenu .menu-link{font-size:14px}}
+ @media(prefers-reduced-motion:no-preference){.menu-link:active,.mobile-nav button:active{transform:scale(.98)}}
+}
