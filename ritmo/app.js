@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),T=Tracker,P=window.PLAN;
 const profile=window.RitmoProfile;
 const spanishEnabled=window.RitmoAccount.email.toLowerCase()==='adilsonmbatista12@icloud.com';
-document.querySelectorAll('[data-go="spanish"],[data-view="spanish"]').forEach(button=>button.hidden=!spanishEnabled);
+document.querySelectorAll('[data-go="spanish"],[data-view="spanish"],[data-go="development"],[data-view="development"]').forEach(button=>button.hidden=!spanishEnabled);
 document.querySelector('aside .sub').textContent=profile.name.toUpperCase()+' · SUA ROTINA';
 
 document.querySelector('header b').textContent='Plano de '+profile.name;
@@ -11,7 +11,7 @@ const fmt=n=>n===null?'—':Number(n).toLocaleString('pt-BR',{maximumFractionDig
 const dateLabel=k=>new Date(k+'T12:00:00').toLocaleDateString('pt-BR');
 let storageWarning=false;
 function readStorage(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback;}catch{storageWarning=true;return fallback;}}
-let legacy={},state=window.RitmoCloud.initialState;state.notes??={};state.daybyday??={};state.foodPlans??={};state.learning??={};
+let legacy={},state=window.RitmoCloud.initialState;state.notes??={};state.daybyday??={};state.foodPlans??={};state.learning??={};state.development??={};
 if(!state||!state.agenda||!Array.isArray(state.sessions)){
  state={agenda:{},water:{},mobility:{},mealchoices:{},selections:{},trainingTime:'19:30',sessions:[]};
  for(const [d,v] of Object.entries(legacy.water||{})){const parts=d.split('-');if(parts.length===3)state.water[`${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`]=v;}
@@ -24,7 +24,7 @@ function toast(msg,undo){clearTimeout(toastTimer);$('toast').replaceChildren(doc
 function persist(){return window.RitmoCloud.queueState(backup());}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 const key=()=>T.dateKey(selected),dayWorkout=()=>RitmoPersonalPlan.workoutForDate(P,key()),chosenWorkout=()=>{const id=state.selections[key()];if(id==='off')return undefined;const w=P.workouts.find(w=>w.id===id);if(w&&(!w.archived||state.sessions.some(s=>s.date===key()&&w.exercises.some(e=>e.id===s.exercise))))return w;return dayWorkout();};
-function switchView(v){if(v==='spanish'&&!spanishEnabled)return;if(view==='spanish'&&v!==view&&!window.RitmoSpanish.leave())return;if(v==='financeiro')v='finance';if($('moremenu').open)$('moremenu').close();view=v;history.replaceState(null,'','#'+v);render();document.querySelector('#'+v).scrollIntoView({behavior:'auto',block:'start'});}
+function switchView(v){if(['spanish','development'].includes(v)&&!spanishEnabled)return;if(view==='development'&&v!==view&&!window.RitmoDevelopment.leave())return;if(view==='spanish'&&v!==view&&!window.RitmoSpanish.leave())return;if(v==='financeiro')v='finance';if($('moremenu').open)$('moremenu').close();view=v;history.replaceState(null,'','#'+v);render();document.querySelector('#'+v).scrollIntoView({behavior:'auto',block:'start'});}
 function changeDate(d){if(Number.isNaN(d.getTime()))return;selected=d;render();}
 function agenda(){
  const k=key();if(profile.legacyRoutine===false){state.agenda[k]??=[];return state.agenda[k];}if(!state.agenda[k]){
@@ -127,13 +127,14 @@ function celebrateCompletion(items){
 }
 function render(){
  document.body.dataset.screen=view;
- const titles={spanish:['Meu espanhol','Aprenda, escute, jogue e acompanhe seus passos.'],profile:['Temas','Escolha as cores do seu Ritmo.'],finance:['Financeiro','Suas despesas, acordos e vencimentos.'],daybyday:['DayByDay','Sua rotina, um checkbox de cada vez.'],diary:['Meu diário','Seus registros de cada dia, guardados para consultar depois.'],overview:[profile.name+', no seu ritmo.','Marque suas atividades do dia e acompanhe seu progresso.'],training:['Meu treino e minhas cargas','Confira a data, preencha as séries e toque em Salvar exercício.'],mobility:['Mobilidade e alongamentos','Veja a sequência e marque o que você fez.'],food:['Minhas refeições','Consulte os horários, as porções e as opções do seu plano.'],history:['Minha evolução','Veja como as cargas mudaram de um treino para o outro.']};
- $('pagetitle').textContent=titles[view][0];$('pageintro').textContent=titles[view][1];$('homehero').hidden=view!=='overview';document.querySelector('.stats').hidden=['daybyday','finance','profile','spanish'].includes(view);document.querySelector('.datecard').hidden=['finance','profile','spanish'].includes(view);$('add').hidden=['finance','profile','spanish'].includes(view);$('add').textContent='+ Nova atividade';
+ const titles={development:['Desenvolvimento Pessoal','Conhecimento, prática e reflexão no seu ritmo.'],spanish:['Meu espanhol','Aprenda, escute, jogue e acompanhe seus passos.'],profile:['Temas','Escolha as cores do seu Ritmo.'],finance:['Financeiro','Suas despesas, acordos e vencimentos.'],daybyday:['DayByDay','Sua rotina, um checkbox de cada vez.'],diary:['Meu diário','Seus registros de cada dia, guardados para consultar depois.'],overview:[profile.name+', no seu ritmo.','Marque suas atividades do dia e acompanhe seu progresso.'],training:['Meu treino e minhas cargas','Confira a data, preencha as séries e toque em Salvar exercício.'],mobility:['Mobilidade e alongamentos','Veja a sequência e marque o que você fez.'],food:['Minhas refeições','Consulte os horários, as porções e as opções do seu plano.'],history:['Minha evolução','Veja como as cargas mudaram de um treino para o outro.']};
+ $('pagetitle').textContent=titles[view][0];$('pageintro').textContent=titles[view][1];$('homehero').hidden=view!=='overview';document.querySelector('.stats').hidden=['daybyday','finance','profile','spanish','development'].includes(view);document.querySelector('.datecard').hidden=['finance','profile','spanish','development'].includes(view);$('add').hidden=['finance','profile','spanish','development'].includes(view);$('add').textContent='+ Nova atividade';
 
  document.querySelectorAll('.view').forEach(n=>n.hidden=n.id!==view);
  document.querySelectorAll('nav button[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-current',b.dataset.view===view?'page':'false');});
- const moreActive=['mobility','history','diary','finance','profile','spanish'].includes(view);$('moremenu-toggle').classList.toggle('active',moreActive);$('moremenu-toggle').setAttribute('aria-current',moreActive?'page':'false');$('datepick').value=key();$('dateLabel').textContent=selected.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const moreActive=['mobility','history','diary','finance','profile','spanish','development'].includes(view);$('moremenu-toggle').classList.toggle('active',moreActive);$('moremenu-toggle').setAttribute('aria-current',moreActive?'page':'false');$('datepick').value=key();$('dateLabel').textContent=selected.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 
+ if(view==='development'){if(window.RitmoDevelopment)window.RitmoDevelopment.mount($('development-content'),state.development,persist);else{$('development-content').replaceChildren(el('p','Não foi possível carregar a área de estudos. Reabra o app para tentar novamente.','smallnote'));}return;}
  if(view==='spanish'){window.RitmoSpanish.mount($('spanish-content'),state.learning,persist);return;}
  if(view==='profile'){renderProfile();return;}
  if(view==='finance'){renderFinance();return;}
@@ -575,7 +576,7 @@ function renderFourMeals(){
  for(const group of plan.groups){const selection=group.options.find(o=>o.value===state.mealchoices[d][group.slot])||group.options[0],meal=plan.meals[selection.index],block=el('section',undefined,'mealblock'),label=el('label','Opção desta data'),select=el('select');block.append(el('h3',group.time+' · '+group.title));for(const option of group.options){const o=el('option',plan.meals[option.index].title);o.value=option.value;select.append(o);}select.value=selection.value;select.onchange=()=>{state.mealchoices[d][group.slot]=Number(select.value);persist();renderFourMeals();};label.append(select);block.append(label);const card=el('div',undefined,'mealchoice');card.append(el('pre',meal.ingredients,'mealtext'));for(const sub of meal.substitutions){const details=el('details'),split=sub.indexOf(':');details.append(el('summary',split<0?'Substituições':sub.slice(0,split)),el('pre',split<0?sub:sub.slice(split+1).trim(),'mealtext'));card.append(details);}card.append(el('small','Plano de '+plan.prescribed+' · página '+meal.page));block.append(card);$('mealcontent').append(block);}
 }
 
-window.canRefreshRitmo=()=>!window.RitmoSpanish?.busy()&&!window.ritmoReordering&&!dirty&&!drafts.size&&!document.querySelector('dialog[open]')&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);
+window.canRefreshRitmo=()=>!window.RitmoDevelopment?.busy()&&!window.RitmoSpanish?.busy()&&!window.ritmoReordering&&!dirty&&!drafts.size&&!document.querySelector('dialog[open]')&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);
 window.renderRitmoFromCloud=()=>render();
 
 function renderHomeLayout(){

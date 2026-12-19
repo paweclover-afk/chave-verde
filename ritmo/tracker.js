@@ -1,6 +1,7 @@
 (function(root){
   'use strict';
   const Spanish=typeof module==='object'&&module.exports?require('./spanish-course.js'):root.RitmoSpanishCourse;
+  const Development=typeof module==='object'&&module.exports?require('./development-core.js'):root.RitmoDevelopmentCore;
   const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   function number(value,max,integer=false){
     if(value===''||value===null||value===undefined)return null;
@@ -40,6 +41,7 @@
       normalize(s.rows,e.timed);seen.add(id);
     }
     const st=data.state;
+    if(st.development!==undefined){if(!object(st.development))throw Error('Histórico de desenvolvimento inválido.');for(const [d,v] of Object.entries(st.development)){if(!validDate(d))throw Error('Data de estudo inválida.');Development.validate(v,d);}}
     if(st.learning!==undefined){if(!object(st.learning))throw Error('Histórico de espanhol inválido.');for(const [d,v] of Object.entries(st.learning)){if(!validDate(d))throw Error('Data de estudo inválida.');Spanish.validate(v,d);}}
     if(st.finance!==undefined)validateFinance(st.finance);
     if(st.daybyday!==undefined){
