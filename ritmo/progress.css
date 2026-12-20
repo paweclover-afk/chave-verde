@@ -10,7 +10,7 @@
  body[data-screen=overview] .activity-ring .home-percent{display:block;position:static;color:var(--ink);font-size:23px;line-height:1;margin:0;max-width:none;grid-area:1/1}
  .activity-ring svg{grid-area:1/1}
  body[data-screen=overview] .stats .activity-progress-copy{min-width:0}
- body[data-screen=overview] .stats .activity-progress .label{font-size:16px;font-weight:700;max-width:none;color:var(--ink);letter-spacing:0;text-transform:none}
+ body[data-screen=overview] .stats>.card.activity-progress:first-child .label{font-size:16px;font-weight:700;max-width:none;color:var(--ink);letter-spacing:0;text-transform:none}
  body[data-screen=overview] .stats .activity-progress .value{font-size:14px;font-weight:400;line-height:1.5;margin:5px 0;color:var(--muted)}
  body[data-screen=overview] .activity-consistency{display:block;font-size:12px;color:var(--green)}
  body[data-screen=overview] .activity-progress>.bar{display:none}
