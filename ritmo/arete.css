@@ -1,0 +1,12 @@
+/* ARETÉ: appearance only; existing routes, data and layouts are unchanged. */
+@media screen{
+ [data-palette=arete] .hero,[data-palette=arete] .db-intro,[data-palette=arete] .pf-category,[data-palette=arete] .pf-future,[data-palette=arete] .pf-reserve{background:var(--panel);border-color:var(--line);box-shadow:none}
+ [data-palette=arete] .hero p,[data-palette=arete] .db-body small,[data-palette=arete] .db-body .db-time{color:var(--muted)}
+ [data-palette=arete] .tag,[data-palette=arete] .avatar,[data-palette=arete] .eventicon,[data-palette=arete] .toast{background:var(--panel-soft);border-color:var(--line);color:var(--ink)}
+ [data-palette=arete] .bar,[data-palette=arete] progress::-webkit-progress-bar{background:var(--line)}
+ [data-palette=arete] progress{accent-color:var(--green)}
+ [data-palette=arete] progress::-webkit-progress-value{background:var(--green)}
+ [data-palette=arete] progress::-moz-progress-bar{background:var(--green)}
+ [data-palette=arete] .home-brand span{background:var(--green)!important;color:var(--accent-ink)!important}
+ [data-palette=arete] input[type=checkbox],[data-palette=arete] input[type=radio]{accent-color:var(--green)}
+}

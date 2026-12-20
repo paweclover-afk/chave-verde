@@ -1,3 +1,4 @@
+:root[data-palette=arete]{--bg:#141210;--ink:#f7f2e9;--muted:#a9a39b;--green:#d4b578;--lime:#d4b578;--line:#38332c;--panel:#201d19;--panel-soft:#2b2722;--control:#141210;--selected:#2b2722;--accent-ink:#141210}
 /* Account palettes are defined after the base and finance styles. */
 :root[data-theme=light]{--bg:#f5f6f2;--ink:#182c25;--muted:#56635c;--green:#0f766e;--lime:#0f766e;--line:#d6ddd5;--panel:#fff;--panel-soft:#edf2e8;--control:#fff;--selected:#deead6;--accent-ink:#fff}
 :root[data-palette=dark]{--accent-ink:#240b19}
@@ -54,3 +55,5 @@
  [data-auth=guest] #loginform input{background:var(--control)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
  [data-auth=guest] #loginform .primary{background:var(--green)!important;color:var(--accent-ink)!important;border:1px solid var(--green)}
 }
+
+.preview-arete{background:#141210}.preview-arete .preview-panel{background:#201d19}.preview-arete .preview-action{background:#d4b578}

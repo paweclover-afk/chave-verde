@@ -4,9 +4,9 @@ const vars=body=>Object.fromEntries([...body.matchAll(/--([\w-]+):\s*(#[\da-f]{6
 const rule=(css,selector)=>css.split(selector+'{')[1].split('}')[0];
 function luminance(hex){if(hex.length===4)hex='#'+hex.slice(1).split('').map(x=>x+x).join('');const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;}
 function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
-test('cinco paletas mantêm contraste nos textos e no botão principal',()=>{
+test('seis paletas mantêm contraste nos textos e no botão principal',()=>{
  const dark=vars(rule(theme,':root[data-theme=dark]'));
- for(const name of ['dark','carbon','ocean','forest','light']){
+ for(const name of ['dark','carbon','ocean','forest','light','arete']){
   const p={...dark,...vars(rule(profile,name==='light'?':root[data-theme=light]':':root[data-palette='+name+']'))};
   for(const [a,b] of [['ink','bg'],['ink','panel'],['muted','panel'],['accent-ink','green']])assert.ok(contrast(p[a],p[b])>=4.5,name+': '+a+'/'+b+' = '+contrast(p[a],p[b]));
  }
