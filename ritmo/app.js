@@ -141,7 +141,7 @@ function render(){
  $('days').replaceChildren();let mon=new Date(selected);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);const b=el('button',undefined,'day'+(T.dateKey(d)===key()?' selected':''));b.append(document.createTextNode(d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')),el('b',d.getDate()));b.setAttribute('aria-label',d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));b.setAttribute('aria-pressed',T.dateKey(d)===key());b.onclick=()=>changeDate(d);$('days').append(b);}
  const a=daybydayItems(),done=a.filter(x=>x.done).length,water=state.water[key()]||0;
- $('activitycount').replaceChildren(document.createTextNode(done+' '),el('small','/ '+a.length+' concluídas'));
+ updateActivityProgress(done,a.length);
  $('progress').style.width=(a.length?done/a.length*100:0)+'%';
  const sets=state.sessions.filter(s=>s.date===key()).reduce((sum,s)=>sum+T.summary(s).sets,0);
  $('setcount').replaceChildren(document.createTextNode(sets+' '),el('small','séries'));
@@ -579,11 +579,19 @@ function renderFourMeals(){
 window.canRefreshRitmo=()=>!window.RitmoDevelopment?.busy()&&!window.RitmoSpanish?.busy()&&!window.ritmoReordering&&!dirty&&!drafts.size&&!document.querySelector('dialog[open]')&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);
 window.renderRitmoFromCloud=()=>render();
 
+function updateActivityProgress(done,total){
+ const pct=total?Math.round(done/total*100):0;
+ $('activitycount').textContent=done+' de '+total+' tarefas';
+ $('home-percent').textContent=pct+'%';
+ $('activity-ring').setAttribute('aria-valuenow',String(pct));
+ $('activity-ring').setAttribute('aria-valuetext',done+' de '+total+' tarefas concluídas');
+ $('activity-ring-fill').style.strokeDashoffset=String(100-pct);
+}
+
 function renderHomeLayout(){
  const items=daybydayItems(),done=items.filter(item=>item.done).length;
  $('home-month').textContent=selected.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
  $('home-day').textContent=selected.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
- $('home-percent').textContent=done&&items.length?Math.round(done/items.length*100)+'%':'—';
  const title=document.querySelector('#homechecklist .db-daily>.title h3');
  if(title)title.textContent='Rotina do dia';
  for(const tools of document.querySelectorAll('#homechecklist .db-tools')){

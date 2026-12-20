@@ -25,3 +25,13 @@ test('detalhes de sincronização podem ser abertos e problemas sinalizam expans
  details.dataset.expanded='true';update();assert.equal(button.attrs['aria-expanded'],'true');
  details.dataset.expanded='false';details.dataset.attention='true';state.dataset.kind='error';update();assert.equal(button.textContent,'Verificar sincronização');assert.equal(button.attrs['aria-expanded'],'true');
 });
+
+
+test('anel usa a mesma contagem de tarefas: vazio, parcial, completo e desmarcado',()=>{
+ const nodes=Object.fromEntries(['activitycount','home-percent','activity-ring','activity-ring-fill'].map(id=>[id,{style:{},attrs:{},setAttribute(k,v){this.attrs[k]=v;}}]));
+ const source=app.slice(app.indexOf('function updateActivityProgress('),app.indexOf('function renderHomeLayout('));
+ const update=vm.runInNewContext(source+';updateActivityProgress',{$:id=>nodes[id]});
+ for(const [done,total,pct] of [[0,0,0],[3,4,75],[4,4,100],[2,4,50],[3,5,60]]){
+  update(done,total);assert.equal(nodes['home-percent'].textContent,pct+'%');assert.equal(nodes['activitycount'].textContent,done+' de '+total+' tarefas');assert.equal(nodes['activity-ring'].attrs['aria-valuenow'],String(pct));assert.equal(nodes['activity-ring-fill'].style.strokeDashoffset,String(100-pct));
+ }
+});
