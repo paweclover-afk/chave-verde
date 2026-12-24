@@ -101,12 +101,11 @@ async function natalLoad(reset = false) {
       const info = document.createElement('div'); info.className = 'info';
       const label = document.createElement('p'); label.textContent = `Arquivo original · ${(photo.size / 1024 / 1024).toFixed(1)} MB`;
       const link = document.createElement('a'); link.className = 'download'; link.href = photo.download; link.textContent = 'Baixar original'; link.setAttribute('download', '');
-      const conversation = document.createElement('details'); conversation.className = 'photo-comments';
-      const summary = document.createElement('summary'); summary.textContent = 'Comentários'; conversation.append(summary);
+      const conversation = document.createElement('section'); conversation.className = 'photo-comments'; conversation.setAttribute('aria-label', 'Comentários da publicação');
+      const heading = document.createElement('h3'); heading.textContent = 'Comentários'; conversation.append(heading);
       const thread = document.createElement('div'); conversation.append(thread);
-      let initialized = false;
-      conversation.addEventListener('toggle', () => { if (conversation.open && !initialized) { initialized = true; natalThread(thread, photo.name); } });
       info.append(label, link, conversation); article.append(img, info); natalGallery.append(article);
+      natalThread(thread, photo.name);
     }
     natalNext = data.next;
     document.getElementById('mais').hidden = data.next === null;
@@ -161,7 +160,7 @@ function natalThread(container, target) {
   const refresh = document.createElement('button'); refresh.type = 'button'; refresh.className = 'text-button'; refresh.textContent = 'Atualizar comentários';
   const list = document.createElement('div'); list.className = 'comment-list';
   const more = document.createElement('button'); more.type = 'button'; more.className = 'secondary'; more.textContent = 'Ver comentários anteriores'; more.hidden = true;
-  form.append(label, submit); container.append(form, status, refresh, list, more);
+  form.append(label, submit); container.append(list, more, form, status, refresh);
   let next = 0; let loading = false; let refreshQueued = false; const seen = new Set();
   async function load(reset = false) {
     if (loading) { if (reset) refreshQueued = true; return; }

@@ -41,7 +41,7 @@ async function request(fn, method, body, query = {}, token = key) {
 const tick = () => new Promise(resolve => setImmediate(resolve));
 async function settle() { for (let i = 0; i < 6; i++) await tick(); }
 async function uiTests() {
-  const threads = new Map();
+  const threads = new Map([[mediaName, [{ id: 'existing', author: 'Vitinho', text: 'Comentário já publicado', createdAt: new Date().toISOString() }]]]);
   let uploaded;
   const postBodies = [];
   function page(saved, direct = false) {
@@ -74,11 +74,14 @@ async function uiTests() {
   assert.equal(d.querySelectorAll('video').length, 1);
   assert.equal(d.querySelector('video').controls, true);
   assert.equal(d.querySelector('video').preload, 'metadata');
-  const details = d.querySelector('details'); details.open = true; details.dispatchEvent(new w.Event('toggle')); await settle();
-  const form = details.querySelector('form'); form.querySelector('textarea').value = '<img src=x onerror=alert(1)> Feliz Natal!';
+  const comments = d.querySelector('.photo-comments');
+  assert.equal(d.querySelector('details'), null);
+  assert.equal(comments.querySelector('.comment p').textContent, 'Comentário já publicado');
+  assert.equal(comments.querySelector('h3').textContent, 'Comentários');
+  const form = comments.querySelector('form'); form.querySelector('textarea').value = '<img src=x onerror=alert(1)> Feliz Natal!';
   form.dispatchEvent(new w.Event('submit', { cancelable: true })); await settle();
-  assert.ok(details.querySelector('.comment p').textContent.startsWith('<img'));
-  assert.equal(details.querySelectorAll('.comment img').length, 0);
+  assert.ok(comments.querySelector('.comment p').textContent.startsWith('<img'));
+  assert.equal(comments.querySelectorAll('.comment img').length, 0);
   d.getElementById('aba-recados').click(); await settle();
   assert.equal(d.getElementById('recados-view').hidden, false);
   assert.equal(d.getElementById('album-view').hidden, true);
