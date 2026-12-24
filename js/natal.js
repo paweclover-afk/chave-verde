@@ -152,12 +152,12 @@ async function natalCommentApi(target, options = {}, offset = 0) {
 }
 function natalThread(container, target) {
   const form = document.createElement('form'); form.className = 'comment-form';
-  const input = document.createElement('textarea'); input.maxLength = 1000; input.required = true; input.rows = 3;
-  input.placeholder = target === 'mural' ? 'Deixe um recado para a turma…' : 'Comente esta foto ou vídeo…';
+  const input = document.createElement('textarea'); input.maxLength = 1000; input.required = true; input.rows = target === 'mural' ? 3 : 2;
+  input.placeholder = target === 'mural' ? 'Deixe um recado para a turma…' : 'Comente…';
   const label = document.createElement('label'); label.textContent = target === 'mural' ? 'Seu recado' : 'Seu comentário'; label.append(input);
   const submit = document.createElement('button'); submit.type = 'submit'; submit.textContent = 'Publicar';
   const status = document.createElement('p'); status.className = 'comment-status'; status.setAttribute('role', 'status');
-  const refresh = document.createElement('button'); refresh.type = 'button'; refresh.className = 'text-button'; refresh.textContent = 'Atualizar comentários';
+  const refresh = document.createElement('button'); refresh.type = 'button'; refresh.className = 'text-button'; refresh.textContent = target === 'mural' ? 'Atualizar comentários' : 'Atualizar';
   const list = document.createElement('div'); list.className = 'comment-list';
   const more = document.createElement('button'); more.type = 'button'; more.className = 'secondary'; more.textContent = 'Ver comentários anteriores'; more.hidden = true;
   form.append(label, submit); container.append(list, more, form, status, refresh);
@@ -179,7 +179,7 @@ function natalThread(container, target) {
         comment.append(author, date, text); list.append(comment);
       }
       next = result.next; more.hidden = next === null;
-      status.textContent = seen.size ? '' : 'Seja a primeira pessoa a deixar um recado. ❤️';
+      status.textContent = seen.size ? '' : (target === 'mural' ? 'Seja a primeira pessoa a deixar um recado. ❤️' : 'Sem comentários ainda.');
     } catch (error) { status.textContent = error.message; }
     finally { loading = false; refresh.disabled = false; more.disabled = false; if (refreshQueued) { refreshQueued = false; await load(true); } }
   }
