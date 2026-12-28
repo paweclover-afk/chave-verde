@@ -1,8 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /memorias
-Disallow: /natal.html
-Disallow: /api/natal
 Disallow: /admin.html
 Disallow: /painel.html
 Disallow: /redefinir-senha.html
